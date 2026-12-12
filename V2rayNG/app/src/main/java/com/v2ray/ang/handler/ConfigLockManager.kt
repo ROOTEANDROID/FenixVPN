@@ -76,12 +76,12 @@ object ConfigLockManager {
         return AngConfigManager.parseShareLink(link)
     }
 
-    /** Keeps only what the list, groups and TCPing need; everything else stays sealed. */
+    /** Keeps only what the list and groups need; host, port and the rest stay sealed. */
     fun redact(full: ProfileItem, body: String): ProfileItem =
         ProfileItem.create(full.configType).apply {
             remarks = full.remarks
-            server = full.server
-            serverPort = full.serverPort
+            // Host and port stay sealed too: the list never shows them and TCPing opens the
+            // profile in the :bg process.
             network = full.network
             headerType = full.headerType
             security = full.security

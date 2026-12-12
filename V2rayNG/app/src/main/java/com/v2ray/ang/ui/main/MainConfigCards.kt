@@ -204,7 +204,7 @@ internal fun ConfigCardA(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            val address = maskedAddress(row.profile.server, row.profile.serverPort)
+            val address = if (ConfigLockManager.isLocked(row.profile)) "" else maskedAddress(row.profile.server, row.profile.serverPort)
             if (address.isNotEmpty()) {
                 Text(text = address, fontSize = 12.sp, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -337,7 +337,7 @@ internal fun ConfigCardB(
             val (pingColor, _) = palette.pingColors(row.testDelayMillis, colors.onSurfaceVariant, Color.Transparent)
             Text(text = pingText(row.testDelayMillis), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = pingColor, maxLines = 1)
         }
-        val address = maskedAddress(row.profile.server, row.profile.serverPort)
+        val address = if (ConfigLockManager.isLocked(row.profile)) "" else maskedAddress(row.profile.server, row.profile.serverPort)
         if (address.isNotEmpty()) {
             Text(text = address, fontSize = 12.sp, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

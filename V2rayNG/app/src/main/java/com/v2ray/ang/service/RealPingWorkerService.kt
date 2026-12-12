@@ -110,7 +110,7 @@ class RealPingWorkerService(
     private suspend fun startRealPing(guid: String): Long {
         val retFailure = -1L
 
-        val config = MmkvManager.decodeServerConfig(guid) ?: return retFailure
+        val config = ConfigLockManager.unlock(MmkvManager.decodeServerConfig(guid) ?: return retFailure)
         // SSH runs outside Xray (and SlowDNS is UDP on port 53), so it gets its own probe.
         if (config.configType == EConfigType.SSH) {
             return SshProbe.measure(context, config, SettingsManager.getDelayTestUrl())
@@ -142,9 +142,9 @@ class RealPingWorkerService(
     private fun startTcping(guid: String): Long {
         val retFailure = -1L
 
-        val config = MmkvManager.decodeServerConfig(guid) ?: return retFailure
+        val config = ConfigLockManager.unlock(MmkvManager.decodeServerConfig(guid) ?: return retFailure)
         if (config.configType == EConfigType.SSH) {
-            return sshTcpTarget(ConfigLockManager.unlock(config))
+            return sshTcpTarget(config)
                 ?.let { (host, port) -> SpeedtestManager.socketConnectTime(host, port, 1000) }
                 ?: retFailure
         }
