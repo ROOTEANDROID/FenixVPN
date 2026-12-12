@@ -1,0 +1,108 @@
+name: Compilar FenixVPN
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fenix-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: 'recursive'
+
+    - name: Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
+
+    - name: NDK
+      run: |
+        echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;30.0.16248370"
+        echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> $GITHUB_ENV
+
+    - name: libhevtun (tun2socks)
+      run: bash compile-hevtun.sh && cp -r libs V2rayNG/app
+
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: AndroidLibXrayLite/go.mod
+        cache-dependency-path: |
+          AndroidLibXrayLite/go.sum
+          dnstt/go.sum
+          cassh/go.mod
+
+    - name: Cache libv2ray
+      id: cache-libv2ray
+      uses: actions/cache@v4
+      with:
+        path: V2rayNG/app/libs/libv2ray.aar
+        key: libv2ray-${{ hashFiles('.git/modules/AndroidLibXrayLite/HEAD') }}-${{ hashFiles('patches/xray-core-*.patch') }}
+
+    - name: libv2ray (Xray-core)
+      if: steps.cache-libv2ray.outputs.cache-hit != 'true'
+      env:
+        ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
+      run: |
+        cd AndroidLibXrayLite
+        go mod download github.com/xtls/xray-core
+        SRC=$(go list -m -f '{{.Dir}}' github.com/xtls/xray-core)
+        cp -r "$SRC" "$RUNNER_TEMP/xray-core"; chmod -R u+w "$RUNNER_TEMP/xray-core"
+        for p in ../patches/xray-core-*.patch; do patch -d "$RUNNER_TEMP/xray-core" -p1 --forward < "$p"; done
+        go mod edit -replace github.com/xtls/xray-core="$RUNNER_TEMP/xray-core"
+        mkdir -p assets data
+        bash gen_assets.sh download
+        cp -v data/*.dat assets/
+        go install golang.org/x/mobile/cmd/gomobile@latest
+        export PATH=$PATH:$(go env GOPATH)/bin
+        gomobile init
+        go mod tidy
+        mkdir -p ../V2rayNG/app/libs
+        gomobile bind -v -target android/arm64,android/arm -androidapi 24 -trimpath \
+          -ldflags='-s -w -buildid= -checklinkname=0' -o ../V2rayNG/app/libs/libv2ray.aar ./
+        rm -f ../V2rayNG/app/libs/libv2ray-sources.jar
+
+    - name: dnstt + SSH (cassh)
+      run: |
+        TC=$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+        mkdir -p V2rayNG/app/libs/arm64-v8a V2rayNG/app/libs/armeabi-v7a
+        cd dnstt
+        CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC=$TC/aarch64-linux-android24-clang go build -trimpath -ldflags "-s -w" -o ../V2rayNG/app/libs/arm64-v8a/libdnstt.so ./dnstt-client
+        CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 CC=$TC/armv7a-linux-androideabi24-clang go build -trimpath -ldflags "-s -w" -o ../V2rayNG/app/libs/armeabi-v7a/libdnstt.so ./dnstt-client
+        cd ../cassh
+        go mod tidy
+        CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC=$TC/aarch64-linux-android24-clang go build -trimpath -ldflags "-s -w" -o ../V2rayNG/app/libs/arm64-v8a/libcassh.so .
+        CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 CC=$TC/armv7a-linux-androideabi24-clang go build -trimpath -ldflags "-s -w" -o ../V2rayNG/app/libs/armeabi-v7a/libcassh.so .
+
+    - uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    # APK sin firmar: la firma se hace en el servidor de FenixVPN con la clave privada (no va al repo).
+    - name: APK
+      run: |
+        cd V2rayNG
+        echo "sdk.dir=${ANDROID_HOME}" > local.properties
+        chmod 755 gradlew
+        ./gradlew :app:assemblePlaystoreRelease "-PABI_FILTERS=arm64-v8a;armeabi-v7a" -PcassanovaBuild=${{ github.run_number }}
+        ls -la app/build/outputs/apk/playstore/release/
+
+    - name: Publicar release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="build-${{ github.run_number }}"
+        gh release create "$TAG" V2rayNG/app/build/outputs/apk/playstore/release/*.apk \
+          --latest --target "${{ github.sha }}" \
+          --title "FenixVPN build ${{ github.run_number }} (sin firmar)" \
+          --notes "APK sin firmar generado por GitHub Actions. Código fuente: este repositorio (GPL-3.0)."

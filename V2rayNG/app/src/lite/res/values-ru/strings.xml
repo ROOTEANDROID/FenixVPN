@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cassanova: FenixVPN Lite names (lite flavor overrides of main strings). -->
+<resources>
+    <string name="app_name" translatable="false">FenixVPN Lite</string>
+    <string name="app_widget_name">FenixVPN Lite</string>
+    <string name="app_tile_name">FenixVPN Lite</string>
+    <string name="notification_channel_service">Служба FenixVPN Lite</string>
+</resources>

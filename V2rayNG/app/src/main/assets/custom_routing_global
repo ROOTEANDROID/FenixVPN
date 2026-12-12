@@ -1,0 +1,27 @@
+[
+  {
+    "remarks": "Blokir UDP 443",
+    "outboundTag": "block",
+    "port": "443",
+    "network": "udp"
+  },
+  {
+    "remarks": "Bypass IP LAN",
+    "outboundTag": "direct",
+    "ip": [
+      "geoip:private"
+    ]
+  },
+  {
+    "remarks": "Bypass domain LAN",
+    "outboundTag": "direct",
+    "domain": [
+      "geosite:private"
+    ]
+  },
+  {
+    "remarks": "Semua lewat proxy",
+    "port": "0-65535",
+    "outboundTag": "proxy"
+  }
+]

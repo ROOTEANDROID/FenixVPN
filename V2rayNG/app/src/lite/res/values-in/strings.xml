@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cassanova: FenixVPN Lite names (lite flavor overrides of main strings). -->
+<resources>
+    <string name="notification_channel_service">Layanan FenixVPN Lite</string>
+    <string name="update_source_cassanova">Mengecek rilis FenixVPN Lite di GitHub</string>
+    <string name="routing_preset_cassanova_default">Default FenixVPN Lite</string>
+    <string name="widget_status_label">Status FenixVPN Lite</string>
+    <string name="about_experimental_off">Tampilan eksperimen dimatikan: kembali ke gaya FenixVPN Lite</string>
+</resources>

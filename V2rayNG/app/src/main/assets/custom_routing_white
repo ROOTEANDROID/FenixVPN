@@ -1,0 +1,31 @@
+[
+  {
+    "remarks": "Blokir UDP 443",
+    "enabled": false,
+    "outboundTag": "block",
+    "port": "443",
+    "network": "udp"
+  },
+  {
+    "remarks": "Proxy Google",
+    "enabled": false,
+    "outboundTag": "proxy",
+    "domain": [
+      "geosite:google"
+    ]
+  },
+  {
+    "remarks": "Bypass IP LAN",
+    "outboundTag": "direct",
+    "ip": [
+      "geoip:private"
+    ]
+  },
+  {
+    "remarks": "Bypass domain LAN",
+    "outboundTag": "direct",
+    "domain": [
+      "geosite:private"
+    ]
+  }
+]
