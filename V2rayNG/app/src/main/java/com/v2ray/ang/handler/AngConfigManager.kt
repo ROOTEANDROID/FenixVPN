@@ -702,6 +702,8 @@ object AngConfigManager {
      * @return The generated description.
      */
     fun generateDescription(profile: ProfileItem): String {
+        // FenixVPN: las configs protegidas no muestran ni parte de la dirección.
+        if (ConfigLockManager.isLocked(profile)) return "\uD83D\uDD12"
         val lockMark = if (ConfigLockManager.isLocked(profile)) "\uD83D\uDD12 " else ""
         // Hide xxx:xxx:***/xxx.xxx.xxx.***
         val server = profile.server

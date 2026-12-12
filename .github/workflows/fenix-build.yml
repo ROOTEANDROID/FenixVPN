@@ -94,7 +94,7 @@ jobs:
         cd V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew :app:assemblePlaystoreRelease "-PABI_FILTERS=arm64-v8a;armeabi-v7a" -PcassanovaBuild=${{ github.run_number }}
+        ./gradlew :app:assemblePlaystoreRelease "-PABI_FILTERS=arm64-v8a;armeabi-v7a" -PcassanovaBuild=${{ github.run_number }} "-PcassanovaLockKey=${{ secrets.FENIX_LOCK_KEY }}"
         ls -la app/build/outputs/apk/playstore/release/
 
     - name: Publicar release
