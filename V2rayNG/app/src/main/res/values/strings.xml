@@ -966,4 +966,9 @@
     <string name="dns_leak_operator">Your network without the VPN: %1$s</string>
     <string name="dns_leak_unknown_org">unknown</string>
     <string name="dns_leak_limits">This check follows the DNS path of other apps through the VPN. It cannot see the phone\'s own Private DNS or apps left out by per-app proxy; the full browser test covers those.</string>
+    <string name="fenix_account_title">Your account</string>
+    <string name="fenix_account_user">Username</string>
+    <string name="fenix_account_pass">Password</string>
+    <string name="fenix_account_show">Show</string>
+    <string name="fenix_account_hide">Hide</string>
 </resources>

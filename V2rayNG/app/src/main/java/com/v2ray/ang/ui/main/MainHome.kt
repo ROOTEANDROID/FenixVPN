@@ -246,6 +246,7 @@ private fun HomeStyleA(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             home.tether?.let { TetherCard(it) }
+            com.v2ray.ang.fenix.FenixAccountCard()
             StatsRow3D(home)
             SpeedSparkline(home.speedHistory)
         }
@@ -424,6 +425,9 @@ private fun HomeStyleC(
             modifier = Modifier.padding(top = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                com.v2ray.ang.fenix.FenixAccountCard()
+            }
             Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 StatGrid(home, light = true, large = true)
             }

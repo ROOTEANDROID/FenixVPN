@@ -119,8 +119,8 @@ object SshTunnelManager {
     fun toSettings(profile: ProfileItem): SshSettings = SshSettings(
         host = profile.server.orEmpty().trim(),
         port = profile.serverPort?.trim()?.toIntOrNull() ?: 22,
-        username = profile.username.orEmpty(),
-        password = profile.password.orEmpty(),
+        username = profile.username.orEmpty().ifBlank { com.v2ray.ang.fenix.FenixAccount.user() },
+        password = profile.password.orEmpty().ifEmpty { com.v2ray.ang.fenix.FenixAccount.pass() },
         mode = SshMode.from(profile.sshMode),
         payload = profile.sshPayload.orEmpty(),
         proxyHost = profile.sshProxyHost.orEmpty().trim(),
