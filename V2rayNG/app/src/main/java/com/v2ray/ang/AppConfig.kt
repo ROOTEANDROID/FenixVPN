@@ -249,6 +249,8 @@ object AppConfig {
     const val SSH = "ssh://"
 
     /** FenixVPN: suscripción del panel con las configuraciones que se cargan en la web. */
+    const val FENIX_PANEL_URL = "https://fenixvpn.151-245-32-208.sslip.io"
+    const val FENIX_VERSION_URL = "$FENIX_PANEL_URL/static/app/version.json"
     const val FENIX_SUB_URL = "https://fenixvpn.151-245-32-208.sslip.io/api/fenix/sub/a264a8dd-3684-415e-8d93-44ac3b9c7335"
     const val LOCKED = "cslock://"
 

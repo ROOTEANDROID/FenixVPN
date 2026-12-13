@@ -860,4 +860,8 @@
     <string name="fenix_account_pass">Contraseña</string>
     <string name="fenix_account_show">Ver</string>
     <string name="fenix_account_hide">Ocultar</string>
+    <string name="fenix_notices_channel">Avisos</string>
+    <string name="fenix_update_title">Hay una versión nueva</string>
+    <string name="fenix_update_button">Actualizar</string>
+    <string name="fenix_update_tool">Actualizar app</string>
 </resources>

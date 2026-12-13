@@ -19,55 +19,43 @@ object UpdateCheckerManager {
      * in the newest release has a build number above [BuildConfig.CASSANOVA_BUILD]. The
      * pre-release switch is kept for compatibility; every Cassanova build counts.
      */
+    /**
+     * FenixVPN: consulta version.json del panel (lo escribe sign.sh al publicar un APK firmado)
+     * y avisa si su número de build es mayor que [BuildConfig.CASSANOVA_BUILD].
+     * Formato: {"build":5,"version":"1.0.4","notes":"…","url":"…universal…","url_arm64":"…"}
+     */
     @Suppress("UNUSED_PARAMETER")
     suspend fun checkForUpdate(includePreRelease: Boolean = false): CheckUpdateResult = withContext(Dispatchers.IO) {
-        val url = AppConfig.APP_API_URL
-
-        val proxyUsername = SettingsManager.getSocksUsername()
-        val proxyPassword = SettingsManager.getSocksPassword()
-
-        var response = HttpUtil.getUrlContent(
-            UrlContentRequest(
-                url = url,
-                timeout = 5000
-            )
-        )
+        val url = AppConfig.FENIX_VERSION_URL
+        var response = HttpUtil.getUrlContent(UrlContentRequest(url = url, timeout = 8000))
         if (response.isNullOrEmpty()) {
-            val httpPort = SettingsManager.getHttpPort()
             response = HttpUtil.getUrlContent(
                 UrlContentRequest(
                     url = url,
-                    timeout = 5000,
-                    httpPort = httpPort,
-                    proxyUsername = proxyUsername,
-                    proxyPassword = proxyPassword
+                    timeout = 8000,
+                    httpPort = SettingsManager.getHttpPort(),
+                    proxyUsername = SettingsManager.getSocksUsername(),
+                    proxyPassword = SettingsManager.getSocksPassword()
                 )
-            )
-                ?: throw IllegalStateException("Failed to get response")
+            ) ?: throw IllegalStateException("Failed to get response")
         }
-
-        val releases = JsonUtil.fromJsonSafe(response, Array<GitHubRelease>::class.java)?.toList()
-            ?: throw IllegalStateException("No release list")
-        val latest = newestBuild(releases) ?: return@withContext CheckUpdateResult(hasUpdate = false)
-        // Each app keeps its own build number: an app that did not change is re-published in
-        // later releases with its old file (e.g. AmierVPN_Lite_1.1.0-b31 in build-33), so the
-        // number comes from this edition's file, not from the release tag.
-        val asset = assetFor(latest, Build.SUPPORTED_ABIS.toList())
+        val json = org.json.JSONObject(response)
+        val latestNumber = json.optInt("build", 0)
+        LogUtil.i(AppConfig.TAG, "Latest FenixVPN build: $latestNumber (current: ${BuildConfig.CASSANOVA_BUILD})")
+        if (!isNewer(latestNumber, BuildConfig.CASSANOVA_BUILD)) {
+            return@withContext CheckUpdateResult(hasUpdate = false)
+        }
+        val arm64 = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
+        val download = json.optString("url_arm64").takeIf { arm64 && it.isNotBlank() }
+            ?: json.optString("url").takeIf { it.isNotBlank() }
             ?: return@withContext CheckUpdateResult(hasUpdate = false)
-        val latestNumber = assetBuildNumber(asset.name) ?: buildNumber(latest.tagName) ?: 0
-        LogUtil.i(AppConfig.TAG, "Latest Cassanova build: $latestNumber (current: ${BuildConfig.CASSANOVA_BUILD})")
-
-        return@withContext if (isNewer(latestNumber, BuildConfig.CASSANOVA_BUILD)) {
-            CheckUpdateResult(
-                hasUpdate = true,
-                latestVersion = "build-$latestNumber",
-                releaseNotes = latest.body,
-                downloadUrl = asset.browserDownloadUrl,
-                isPreRelease = latest.prerelease
-            )
-        } else {
-            CheckUpdateResult(hasUpdate = false)
-        }
+        CheckUpdateResult(
+            hasUpdate = true,
+            latestVersion = json.optString("version").ifBlank { "build-$latestNumber" },
+            releaseNotes = json.optString("notes").takeIf { it.isNotBlank() },
+            downloadUrl = download,
+            isPreRelease = false
+        )
     }
 
     /** `build-12` → 12; null for any other tag. */

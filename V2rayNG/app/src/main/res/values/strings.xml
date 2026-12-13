@@ -971,4 +971,8 @@
     <string name="fenix_account_pass">Password</string>
     <string name="fenix_account_show">Show</string>
     <string name="fenix_account_hide">Hide</string>
+    <string name="fenix_notices_channel">Announcements</string>
+    <string name="fenix_update_title">New version available</string>
+    <string name="fenix_update_button">Update</string>
+    <string name="fenix_update_tool">Update app</string>
 </resources>

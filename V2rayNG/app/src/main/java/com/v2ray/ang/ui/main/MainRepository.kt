@@ -241,6 +241,7 @@ class MainRepository(
 
     override fun syncSubscriptions() {
         SubscriptionUpdater.sync(app)
+        com.v2ray.ang.fenix.FenixNotices.schedule(app)
     }
 
     override fun initAssets() {

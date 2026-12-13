@@ -58,5 +58,6 @@ class BootReceiver : BroadcastReceiver() {
         LogUtil.i(AppConfig.TAG, "BootReceiver: Starting V2Ray service")
         LauncherManager.startService(context)
         SubscriptionUpdater.sync(context)
+        com.v2ray.ang.fenix.FenixNotices.schedule(context)
     }
 }

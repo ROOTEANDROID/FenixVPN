@@ -246,6 +246,7 @@ private fun HomeStyleA(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             home.tether?.let { TetherCard(it) }
+            com.v2ray.ang.fenix.FenixUpdateBanner()
             com.v2ray.ang.fenix.FenixAccountCard()
             StatsRow3D(home)
             SpeedSparkline(home.speedHistory)
@@ -425,6 +426,9 @@ private fun HomeStyleC(
             modifier = Modifier.padding(top = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                com.v2ray.ang.fenix.FenixUpdateBanner()
+            }
             Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 com.v2ray.ang.fenix.FenixAccountCard()
             }
@@ -624,7 +628,7 @@ private fun ToolsTab(home: HomeState, onAction: (MainAction) -> Unit, onNavigate
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickTool(stringResource(R.string.tool_speedtest), R.drawable.ic_speed_24dp, light = true) { onNavigate(MainDestination.SpeedTest) }
-            Spacer(Modifier.weight(1f))
+            QuickTool(stringResource(R.string.fenix_update_tool), R.drawable.ic_check_update_24dp, light = true) { onNavigate(MainDestination.CheckUpdate) }
             Spacer(Modifier.weight(1f))
         }
     }
