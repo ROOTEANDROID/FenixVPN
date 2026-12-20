@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'windows/**'
+      - '.github/workflows/fenix-windows.yml'
 
 permissions:
   contents: write

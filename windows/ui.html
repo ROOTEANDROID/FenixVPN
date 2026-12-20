@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>FenixVPN</title>
+<style>
+:root{--rosa:#d94fd8;--violeta:#8b5cf6;--bg:#120a1e;--card:#1c1030;--line:#33204f;--txt:#f4ecff;--mut:#a993c7;--ok:#3ddc97;--bad:#ff5c8a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:radial-gradient(120% 60% at 50% 0%,#2a1250 0%,var(--bg) 60%);color:var(--txt);height:100vh;overflow:hidden;user-select:none}
+.wrap{padding:18px 20px;display:flex;flex-direction:column;gap:12px;height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:22px;letter-spacing:.5px}
+.brand span{background:linear-gradient(90deg,var(--rosa),var(--violeta));-webkit-background-clip:text;color:transparent}
+.ver{color:var(--mut);font-size:12px}
+.upd{display:none;background:linear-gradient(90deg,var(--rosa),var(--violeta));border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+.orb{margin:6px auto 0;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;
+ background:radial-gradient(circle at 50% 40%,#2b1747,#170c28);border:3px solid var(--line);transition:.25s;box-shadow:0 0 0 0 rgba(217,79,216,.0)}
+.orb:hover{border-color:var(--violeta)}
+.orb .ic{font-size:42px;line-height:1}
+.orb .lb{margin-top:6px;font-weight:700;font-size:14px}
+.orb.on{border-color:var(--rosa);box-shadow:0 0 40px 4px rgba(217,79,216,.45)}
+.orb.busy{animation:p 1.2s infinite}
+@keyframes p{50%{box-shadow:0 0 34px 6px rgba(139,92,246,.55)}}
+.status{text-align:center;font-size:13px;color:var(--mut);min-height:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}
+label{font-size:12px;color:var(--mut)}
+select,input{width:100%;background:#120a1e;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--violeta)}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.seg{display:flex;background:#120a1e;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:8px;font-size:13px;cursor:pointer}
+.seg button.sel{background:linear-gradient(90deg,var(--rosa),var(--violeta));color:#fff;font-weight:600}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.chk input{width:auto}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:0 10px;cursor:pointer}
+.log{flex:1;min-height:60px;overflow:auto;background:#0d0716;border:1px solid var(--line);border-radius:10px;padding:8px;font:11px Consolas,monospace;color:#cbb8ea;user-select:text;white-space:pre-wrap}
+.hint{font-size:11px;color:var(--mut)}
+</style></head><body><div class="wrap">
+ <div class="top"><div class="brand"><span>Fenix</span>VPN</div><div class="ver" id="ver"></div></div>
+ <div class="upd" id="upd"></div>
+ <div class="orb" id="orb"><div class="ic" id="ic">⏻</div><div class="lb" id="lb">CONECTAR</div></div>
+ <div class="status" id="status">Desconectado</div>
+ <div class="card">
+  <div><label>Servidor</label><div class="row"><div><select id="prof"></select></div><button class="icon-btn" id="reload" title="Actualizar servidores">⟳</button></div></div>
+  <div class="row"><div><label>Usuario SSH</label><input id="user" autocomplete="off" spellcheck="false"></div>
+   <div><label>Contraseña</label><input id="pass" type="password"></div></div>
+  <div><label>Modo</label><div class="seg"><button data-m="vpn">VPN completo</button><button data-m="proxy">Solo proxy</button></div>
+   <div class="hint" id="mhint"></div></div>
+  <label class="chk"><input type="checkbox" id="rem"> Recordar contraseña en esta PC</label>
+ </div>
+ <div class="log" id="log"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let mode='vpn',state='disconnected';
+const hints={vpn:'Todo el tráfico de la PC (juegos y UDP incluidos).',proxy:'Navegadores y apps que usan el proxy de Windows. Más liviano.'};
+function setMode(m){mode=m;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));$('mhint').textContent=hints[m]}
+function addLog(l){const d=$('log');d.textContent+=(d.textContent?'\n':'')+l;d.scrollTop=d.scrollHeight}
+function paint(s){state=s;const o=$('orb');o.classList.toggle('on',s==='connected');o.classList.toggle('busy',s==='connecting'||s==='reconnecting');
+ const t={connected:['CONECTADO','Conectado · tocá para cortar'],connecting:['…','Conectando…'],reconnecting:['…','Reconectando…'],disconnected:['CONECTAR','Desconectado']}[s]||['CONECTAR',s];
+ $('lb').textContent=t[0];$('status').textContent=t[1];['prof','user','pass','reload'].forEach(i=>$(i).disabled=s!=='disconnected')}
+function fillProfiles(list,last){const sel=$('prof');sel.innerHTML='';list.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name+(p.supported?'':' (solo Android)');o.disabled=!p.supported;sel.appendChild(o);if(p.name===last&&p.supported)sel.value=i});
+ if(!list.length){const o=document.createElement('option');o.textContent='Sin servidores';sel.appendChild(o)}}
+window.fxEvent=e=>{if(e.kind==='log')addLog(e.value);else if(e.kind==='state')paint(e.value);else if(e.kind==='error')$('status').textContent=e.value};
+$('orb').onclick=async()=>{if(state==='disconnected'){try{await fxConnect(parseInt($('prof').value,10),$('user').value,$('pass').value,mode,$('rem').checked)}catch(e){$('status').textContent=String(e.message||e)}}else{fxDisconnect()}};
+$('reload').onclick=async()=>{$('status').textContent='Actualizando servidores…';try{const r=await fxReload();fillProfiles(r.profiles,$('prof').selectedOptions[0]?.textContent);$('status').textContent=r.offline?'Sin conexión al panel: lista guardada':'Servidores actualizados'}catch(e){$('status').textContent=String(e.message||e)}};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(state==='disconnected')setMode(b.dataset.m)});
+(async()=>{const s=await fxInit();$('ver').textContent='v'+s.version;$('user').value=s.user||'';$('pass').value=s.pass||'';$('rem').checked=!!s.remember;
+ setMode(s.mode==='proxy'?'proxy':'vpn');fillProfiles(s.profiles,s.last);(s.logs||[]).forEach(addLog);paint(s.state);
+ if(s.offline)addLog('Sin conexión al panel: uso la última lista de servidores guardada');
+ const u=await fxUpdate();if(u){const b=$('upd');b.style.display='block';b.textContent='Hay una versión nueva ('+u.version+'). Tocá para descargarla.';b.onclick=()=>fxOpen(u.url)}})();
+</script></body></html>

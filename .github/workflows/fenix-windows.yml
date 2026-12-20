@@ -1,0 +1,82 @@
+name: Compilar FenixVPN Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/fenix-windows.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fenix-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: windows/go.mod
+        cache-dependency-path: windows/go.sum
+
+    - name: Recursos (ícono, manifiesto de administrador, versión)
+      run: |
+        VER=$(cat VERSION | tr -d '\r\n')
+        sed -i "s/0\.1\.0\.0/${VER}.${{ github.run_number }}/g; s/\"ProductVersion\": \"0\.1\.0\"/\"ProductVersion\": \"${VER}\"/" winres/winres.json
+        go install github.com/tc-hib/go-winres@latest
+        go-winres make --arch amd64
+
+    - name: Compilar
+      env:
+        CGO_ENABLED: '0'
+        GOOS: windows
+        GOARCH: amd64
+      run: |
+        VER=$(cat VERSION | tr -d '\r\n')
+        mkdir -p dist
+        go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=${VER} -X main.buildNum=${{ github.run_number }} -X main.lockKeyHex=${{ secrets.FENIX_LOCK_KEY }}" -o dist/FenixVPN.exe .
+        ls -la dist
+
+    - name: Wintun y WebView2
+      run: |
+        curl -sSL -o wintun.zip https://www.wintun.net/builds/wintun-0.14.1.zip
+        echo "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51  wintun.zip" | sha256sum -c -
+        unzip -q wintun.zip
+        cp wintun/bin/amd64/wintun.dll dist/
+        curl -sSL -o dist/MicrosoftEdgeWebview2Setup.exe https://go.microsoft.com/fwlink/p/?LinkId=2124703
+        ls -la dist
+
+    - name: Instalador
+      shell: pwsh
+      working-directory: windows/installer
+      run: |
+        $ver = (Get-Content ../VERSION).Trim()
+        $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+        if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+        & $iscc "/DAppVersion=$ver" FenixVPN.iss
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        Get-ChildItem ../dist
+
+    - name: Publicar release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        VER=$(cat VERSION | tr -d '\r\n')
+        TAG="win-build-${{ github.run_number }}"
+        cd dist
+        (cd . && 7z a -tzip FenixVPN-portable.zip FenixVPN.exe wintun.dll >/dev/null)
+        gh release create "$TAG" FenixVPN-Setup.exe FenixVPN-portable.zip \
+          --repo "${{ github.repository }}" \
+          --title "FenixVPN Windows ${VER} (build ${{ github.run_number }})" \
+          --notes "Instalador de FenixVPN para Windows 10/11 de 64 bits. Código fuente en la carpeta windows/ (GPL-3.0)."
