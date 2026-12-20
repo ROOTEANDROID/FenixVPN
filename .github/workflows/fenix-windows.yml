@@ -52,7 +52,7 @@ jobs:
       run: |
         curl -sSL -o wintun.zip https://www.wintun.net/builds/wintun-0.14.1.zip
         echo "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51  wintun.zip" | sha256sum -c -
-        unzip -q wintun.zip
+        7z x -y wintun.zip >/dev/null
         cp wintun/bin/amd64/wintun.dll dist/
         curl -sSL -o dist/MicrosoftEdgeWebview2Setup.exe https://go.microsoft.com/fwlink/p/?LinkId=2124703
         ls -la dist
