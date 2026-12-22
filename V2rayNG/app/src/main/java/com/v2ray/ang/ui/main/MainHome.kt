@@ -231,7 +231,7 @@ private fun HomeStyleA(
             ),
         )
 
-        HexPowerButton3D(
+        FenixPowerButton(
             running = home.isRunning,
             onClick = { onAction(MainAction.ToggleService) },
         )
