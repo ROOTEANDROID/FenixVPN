@@ -5,12 +5,18 @@ import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.enums.EConfigType
 
 /**
- * Cassanova: "Amier VPN Lite" (lite flavor) keeps only the Xray protocols VLESS, VMess, Trojan
- * and Hysteria2 (plus groups/chains built from them). SSH, SlowDNS and the other protocols are
- * hidden, rejected on import, and their native engines are not packaged.
+ * FenixVPN Lite (flavor lite): versión liviana para celulares de gama baja. Admite los mismos
+ * tipos de configuración que la completa (SSH con payload/SSL, V2Ray) salvo SlowDNS, cuyo motor
+ * (libdnstt) no se empaqueta. Las restricciones de "Amier VPN Lite" quedan apagadas (RESTRICT).
  */
 object Edition {
     val isLite: Boolean get() = BuildConfig.LITE
+
+    /** FenixVPN: la Lite no limita protocolos (solo SlowDNS, ver [supportsSshMode]). */
+    private const val RESTRICT = false
+
+    /** SlowDNS no está en la Lite. */
+    fun supportsSshMode(mode: String?, lite: Boolean = isLite): Boolean = !lite || mode?.lowercase() != "slowdns"
 
     private val liteTypes = setOf(
         EConfigType.VMESS,
@@ -33,7 +39,7 @@ object Edition {
     )
 
     /** Whether this edition can add, import and connect [type]. */
-    fun supports(type: EConfigType, lite: Boolean = isLite): Boolean = !lite || type in liteTypes
+    fun supports(type: EConfigType, lite: Boolean = isLite): Boolean = !lite || !RESTRICT || type in liteTypes
 
     /**
      * The first outbound protocol of the custom JSON [raw] that Lite cannot run, or null when
@@ -41,6 +47,7 @@ object Edition {
      * config parser rejects it on its own.
      */
     fun unsupportedCustomProtocol(raw: String?): String? {
+        if (!RESTRICT) return null
         val json = try {
             raw?.let { JsonParser.parseString(it) }?.takeIf { it.isJsonObject }?.asJsonObject
         } catch (e: Exception) {

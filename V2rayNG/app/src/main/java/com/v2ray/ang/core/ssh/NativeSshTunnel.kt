@@ -149,6 +149,7 @@ class NativeSshTunnel(
                 append(",\"proxyPort\":").append(settings.proxyPort)
                 append(",\"dnsttPort\":").append(dnsttPort)
                 append(",\"udpgwPort\":").append(settings.udpgwPort)
+                if (com.v2ray.ang.BuildConfig.LITE) append(",\"keepaliveSec\":30")
                 append(",\"listen\":").append(jsonString("${SshTransport.LOOPBACK}:$socksPort"))
                 append(",\"variants\":").append(variants)
                 append("}")

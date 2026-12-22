@@ -24,7 +24,7 @@ android {
         // Cassanova versioning: own version name, and a version code that grows with every CI build
         // (1000 + build number, above v2rayNG's 755 so older Cassanova builds update in place).
         versionCode = 1000 + cassanovaBuildNumber
-        versionName = "1.0.4"
+        versionName = "1.0.5"
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
@@ -42,7 +42,7 @@ android {
                     )
                 }
                 // Cassanova: also a universal APK when ABI_FILTERS limits the split ABIs.
-                isUniversalApk = true
+                isUniversalApk = !cassanovaSlim
             }
         }
 
@@ -171,7 +171,9 @@ android {
 
     androidResources {
         generateLocaleConfig = true
-        localeFilters += if (cassanovaSlim) listOf("en", "es", "in") else listOf(
+        // FenixVPN Lite: sin geoip.dat/geosite.dat (ver handler/LiteGeo.kt).
+        if (cassanovaSlim) ignoreAssetsPatterns += listOf("!geoip.dat", "!geosite.dat", "!geoip-only-cn-private.dat")
+        localeFilters += if (cassanovaSlim) listOf("en", "es") else listOf(
             "en",
             "es",
             "zh-rCN",
@@ -207,10 +209,10 @@ android {
 }
 
 
-// Cassanova: the Lite edition has no SSH/SlowDNS, so their native engines are left out of its APK.
+// FenixVPN Lite: sin SlowDNS, así que su motor (libdnstt) no va en el APK. SSH (libcassh) se queda.
 androidComponents {
     onVariants(selector().withFlavor("distribution" to "lite")) { variant ->
-        variant.packaging.jniLibs.excludes.addAll(listOf("**/libcassh.so", "**/libdnstt.so"))
+        variant.packaging.jniLibs.excludes.addAll(listOf("**/libdnstt.so"))
     }
 }
 

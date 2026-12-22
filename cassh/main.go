@@ -51,6 +51,8 @@ type Config struct {
 	UdpgwPort int       `json:"udpgwPort"`
 	Listen    string    `json:"listen"`
 	Variants  []Variant `json:"variants"`
+	// FenixVPN Lite: keepalive más espaciado para gastar menos batería (0 = 15 s).
+	KeepaliveSec int `json:"keepaliveSec"`
 }
 
 func (c *Config) usesTLS() bool     { return c.Mode == "ssl" || c.Mode == "ssl_payload" }

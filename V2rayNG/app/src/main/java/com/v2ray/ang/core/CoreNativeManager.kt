@@ -76,7 +76,8 @@ object CoreNativeManager {
      */
     fun measureOutboundDelay(config: String, testUrl: String): Long {
         return try {
-            Libv2ray.measureOutboundDelay(config, testUrl)
+            val cfg = if (com.v2ray.ang.handler.Edition.isLite) com.v2ray.ang.handler.LiteGeo.strip(config) else config
+            Libv2ray.measureOutboundDelay(cfg, testUrl)
         } catch (e: Exception) {
             LogUtil.e(AppConfig.TAG, "Failed to measure outbound delay", e)
             -1L

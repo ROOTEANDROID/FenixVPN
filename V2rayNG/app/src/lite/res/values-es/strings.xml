@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FenixVPN Lite: nombres propios de la versión liviana (pisan los de main). -->
+<resources>
+    <string name="notification_channel_service">Servicio de FenixVPN Lite</string>
+    <string name="update_source_cassanova">Busca versiones nuevas de FenixVPN Lite en el panel</string>
+    <string name="routing_preset_cassanova_default">FenixVPN Lite por defecto</string>
+    <string name="widget_status_label">Estado de FenixVPN Lite</string>
+    <string name="about_experimental_off">Estilos experimentales apagados: vuelve al estilo de FenixVPN Lite</string>
+</resources>

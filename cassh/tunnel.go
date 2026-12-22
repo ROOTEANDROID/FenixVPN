@@ -157,7 +157,11 @@ func (t *tunnel) run() {
 // keepalive closes the client after keepaliveMisses unanswered requests, so a dead link is
 // noticed even when no traffic flows.
 func (t *tunnel) keepalive(c *ssh.Client, done <-chan struct{}) {
-	ticker := time.NewTicker(keepaliveEvery)
+	every := keepaliveEvery
+	if t.cfg.KeepaliveSec > 0 {
+		every = time.Duration(t.cfg.KeepaliveSec) * time.Second
+	}
+	ticker := time.NewTicker(every)
 	defer ticker.Stop()
 	misses := 0
 	for {

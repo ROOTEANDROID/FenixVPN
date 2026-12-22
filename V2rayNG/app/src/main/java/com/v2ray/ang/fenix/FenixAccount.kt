@@ -40,7 +40,7 @@ object FenixAccount {
                 remarks = "FenixVPN",
                 url = AppConfig.FENIX_SUB_URL,
                 autoUpdate = true,
-                updateInterval = 60,
+                updateInterval = if (com.v2ray.ang.BuildConfig.LITE) 360 else 60,
             )
         )
         MmkvManager.encodeSettings(KEY_SUB_ID, id)

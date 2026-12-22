@@ -641,7 +641,7 @@
     <string name="connlog_autoping_failed">Auto Ping: sin respuesta</string>
     <string name="connlog_autoping_reset">Auto Ping: %1$d fallas seguidas, reiniciando la conexión</string>
     <string name="connlog_udp_ok">Verificación UDP OK</string>
-    <string name="lite_unsupported_config">FenixVPN Lite no admite este tipo de configuración (solo VLESS, VMess, Trojan y Hysteria2)</string>
+    <string name="lite_unsupported_config">FenixVPN Lite no trae SlowDNS. Para esta configuración usá la versión completa.</string>
     <string name="lite_unsupported_custom">FenixVPN Lite no puede usar esta configuración personalizada: contiene el protocolo \"%1$s\" (solo VLESS, VMess, Trojan y Hysteria2)</string>
     <string name="custom_check_title">Revisar configuración personalizada</string>
     <string name="custom_check_httpupgrade">La salida \"%1$s\" usa httpupgrade pero sus ajustes están en wsSettings, así que Xray ignora la ruta y el host. Debería ser httpupgradeSettings.</string>

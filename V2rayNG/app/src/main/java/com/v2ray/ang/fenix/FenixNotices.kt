@@ -55,7 +55,7 @@ object FenixNotices {
             rw.enqueueUniquePeriodicWork(
                 WORK_PERIODIC,
                 ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<NoticeWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
+                PeriodicWorkRequestBuilder<NoticeWorker>(if (com.v2ray.ang.BuildConfig.LITE) 60L else 15L, TimeUnit.MINUTES).setConstraints(constraints).build()
             )
             rw.enqueueUniqueWork(
                 WORK_NOW,

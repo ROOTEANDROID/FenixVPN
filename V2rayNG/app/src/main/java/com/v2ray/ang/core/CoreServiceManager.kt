@@ -148,6 +148,9 @@ object CoreServiceManager {
         if (!com.v2ray.ang.handler.Edition.supports(config.configType)) {
             error(service.getString(R.string.lite_unsupported_config))
         }
+        if (config.configType == EConfigType.SSH && !com.v2ray.ang.handler.Edition.supportsSshMode(config.sshMode)) {
+            error(service.getString(R.string.lite_unsupported_config))
+        }
         // Lite: a custom JSON config may only use outbounds Lite can run.
         if (config.configType == EConfigType.CUSTOM && com.v2ray.ang.handler.Edition.isLite) {
             com.v2ray.ang.handler.Edition.unsupportedCustomProtocol(MmkvManager.decodeServerRaw(guid))?.let {
@@ -193,7 +196,9 @@ object CoreServiceManager {
         if (dialerAddr.isNotNullEmpty()) {
             CoreNativeManager.reconcileBrowserDialer(dialerAddr)
         }
-        coreController.startLoop(result.content, tunFd)
+        // Lite: sin geoip.dat/geosite.dat (menos espacio y RAM); las reglas geo se reemplazan.
+        val coreJson = if (com.v2ray.ang.handler.Edition.isLite) com.v2ray.ang.handler.LiteGeo.strip(result.content) else result.content
+        coreController.startLoop(coreJson, tunFd)
 
         if (!isRunning()) {
             error("Core failed to start")

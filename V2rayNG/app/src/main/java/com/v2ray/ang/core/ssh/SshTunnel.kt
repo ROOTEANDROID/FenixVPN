@@ -191,7 +191,7 @@ class SshTunnel(
 
     companion object {
         private const val CONNECT_TIMEOUT_MS = 30_000
-        private const val KEEPALIVE_MS = 15_000
+        private val KEEPALIVE_MS = if (com.v2ray.ang.BuildConfig.LITE) 30_000 else 15_000
         private const val KEEPALIVE_COUNT = 3
         private const val MONITOR_INTERVAL_MS = 1_000L
 

@@ -736,7 +736,7 @@
     <string name="connlog_autoping_failed">Auto Ping: no reply</string>
     <string name="connlog_autoping_reset">Auto Ping: %1$d failures in a row, resetting the connection</string>
     <string name="connlog_udp_ok">UDP check OK</string>
-    <string name="lite_unsupported_config">FenixVPN Lite does not support this config type (only VLESS, VMess, Trojan and Hysteria2)</string>
+    <string name="lite_unsupported_config">FenixVPN Lite has no SlowDNS. Use the full version for this config.</string>
     <string name="lite_unsupported_custom">FenixVPN Lite cannot use this custom config: it contains the \"%1$s\" protocol (only VLESS, VMess, Trojan and Hysteria2)</string>
     <string name="custom_check_title">Check custom config</string>
     <string name="custom_check_httpupgrade">Outbound \"%1$s\" uses httpupgrade but its settings are in wsSettings, so Xray ignores the path and host. It should be httpupgradeSettings.</string>

@@ -66,7 +66,7 @@ object AutoPing {
     }
 
     const val DEFAULT_STUN_TARGET = "stun.cloudflare.com:3478"
-    const val DEFAULT_INTERVAL_SEC = 5
+    val DEFAULT_INTERVAL_SEC = if (com.v2ray.ang.BuildConfig.LITE) 30 else 5
     const val DEFAULT_TIMEOUT_SEC = 10
     const val DEFAULT_FAIL_LIMIT = 3
 

@@ -33,7 +33,7 @@ object NotificationManager {
     private const val NOTIFICATION_PENDING_INTENT_STOP_V2RAY = 1
     private const val NOTIFICATION_PENDING_INTENT_RESTART_V2RAY = 2
     private const val NOTIFICATION_ICON_THRESHOLD = 3000
-    private const val QUERY_INTERVAL_MS = 3000L
+    private val QUERY_INTERVAL_MS = if (com.v2ray.ang.BuildConfig.LITE) 5000L else 3000L
     private const val WIDGET_REFRESH_TICKS = 5
 
     private var lastQueryTime = 0L
