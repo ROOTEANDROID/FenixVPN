@@ -22,6 +22,10 @@ import java.io.File
  * straight to the underlying network.
  */
 object SshTunnelManager {
+    /** Set when the native binary can't run here (emulators); later sessions go straight to Java. */
+    @Volatile
+    var nativeBroken = false
+
 
     // The in-app Logcat screen only shows AppConfig.TAG, so SSH lines use it with a prefix.
     private const val TAG = AppConfig.TAG
@@ -94,8 +98,12 @@ object SshTunnelManager {
         val dnstt = File(libDir, DNSTT_LIB).takeIf { it.exists() }
         val native = File(libDir, NativeSshTunnel.LIB_NAME).takeIf { it.exists() }
         val choice = MmkvManager.decodeSettingsString(AppConfig.PREF_SSH_ENGINE, AppConfig.SSH_ENGINE_NATIVE)
-        return if (useNativeEngine(choice, native != null)) {
-            NativeSshTunnel(native!!, settings, socksPort, dnstt, logger, onStatus, onBanner)
+        return if (useNativeEngine(choice, native != null) && !nativeBroken) {
+            FallbackSshEngine(
+                nativeFactory = { onEarly -> NativeSshTunnel(native!!, settings, socksPort, dnstt, logger, onStatus, onBanner, onEarly) },
+                javaFactory = { SshTunnel(settings, socksPort, dnstt, logger, onStatus, onBanner) },
+                logger = logger,
+            )
         } else {
             SshTunnel(settings, socksPort, dnstt, logger, onStatus, onBanner)
         }
@@ -132,4 +140,46 @@ object SshTunnelManager {
         dnsPublicKey = profile.dnsPublicKey.orEmpty().trim(),
         dnsRecordType = profile.dnsRecordType ?: SshSettings.DNS_TYPE_TXT,
     )
+}
+
+/**
+ * Starts the native engine and, if its binary dies right away without connecting (Android
+ * emulators such as LDPlayer/BlueStacks can't run the ARM executable), switches to the Java
+ * engine on the same SOCKS port and remembers it until the app restarts.
+ */
+private class FallbackSshEngine(
+    private val nativeFactory: (onEarlyExit: () -> Unit) -> SshEngine,
+    private val javaFactory: () -> SshEngine,
+    private val logger: SshLogger,
+) : SshEngine {
+    private val running = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val switched = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var current: SshEngine? = null
+
+    override fun start() {
+        running.set(true)
+        current = nativeFactory { switchToJava() }.also { it.start() }
+    }
+
+    private fun switchToJava() {
+        if (!running.get() || !switched.compareAndSet(false, true)) return
+        SshTunnelManager.nativeBroken = true
+        logger.log("El motor SSH nativo no funciona en este dispositivo; usando el motor Java")
+        SshSocksServer.thread("ssh-fallback") {
+            try {
+                current?.stop()
+                if (!running.get()) return@thread
+                current = javaFactory().also { it.start() }
+            } catch (e: Exception) {
+                logger.log("SSH failed: ${e.message}")
+            }
+        }
+    }
+
+    override fun stop() {
+        running.set(false)
+        current?.stop()
+    }
+
+    override fun isConnected(): Boolean = current?.isConnected() == true
 }

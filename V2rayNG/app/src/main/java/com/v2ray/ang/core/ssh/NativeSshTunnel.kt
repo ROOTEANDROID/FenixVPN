@@ -20,7 +20,11 @@ class NativeSshTunnel(
     private val logger: SshLogger,
     private val onStatus: (SshStatus) -> Unit = {},
     private val onBanner: (String) -> Unit = {},
+    /** Called when the binary dies right after starting without ever connecting (e.g. emulators). */
+    private val onEarlyExit: (() -> Unit)? = null,
 ) : SshEngine {
+    private var startedAt = 0L
+    private val everConnected = AtomicBoolean(false)
     private val running = AtomicBoolean(false)
     private val connected = AtomicBoolean(false)
     private var process: Process? = null
@@ -37,6 +41,7 @@ class NativeSshTunnel(
                 dnsttPort = SshTunnel.freePort()
                 dnstt = DnsttClient(bin, settings, dnsttPort, logger).also { it.start() }
             }
+            startedAt = System.currentTimeMillis()
             val p = ProcessBuilder(binary.absolutePath).redirectErrorStream(true).start()
             process = p
             stdin = p.outputStream.also {
@@ -61,6 +66,7 @@ class NativeSshTunnel(
                 when (event) {
                     is EngineLine.Status -> {
                         connected.set(event.status == SshStatus.CONNECTED)
+                        if (event.status == SshStatus.CONNECTED) everConnected.set(true)
                         onStatus(event.status)
                     }
 
@@ -72,7 +78,10 @@ class NativeSshTunnel(
         } catch (_: Exception) {
         }
         connected.set(false)
-        if (running.get()) logger.log("Native SSH engine exited (code ${runCatching { p.exitValue() }.getOrNull()})")
+        if (running.get()) {
+            logger.log("Native SSH engine exited (code ${runCatching { p.exitValue() }.getOrNull()})")
+            if (!everConnected.get() && System.currentTimeMillis() - startedAt < EARLY_EXIT_MS) onEarlyExit?.invoke()
+        }
     }
 
     private fun watchDnstt() {
@@ -120,6 +129,8 @@ class NativeSshTunnel(
     }
 
     companion object {
+        const val EARLY_EXIT_MS = 10_000L
+
         const val LIB_NAME = "libcassh.so"
         private const val DNSTT_CHECK_MS = 2_000L
 
