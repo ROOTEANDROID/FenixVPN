@@ -975,4 +975,7 @@
     <string name="fenix_update_title">New version available</string>
     <string name="fenix_update_button">Update</string>
     <string name="fenix_update_tool">Update app</string>
+    <string name="fenix_update_failed">Could not download the update. Try again.</string>
+    <string name="fenix_update_allow">Allow FenixVPN to install apps, then tap Update again.</string>
+    <string name="fenix_update_downloading">Downloading update…</string>
 </resources>

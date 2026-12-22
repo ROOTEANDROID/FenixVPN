@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.CheckUpdateResult
 import com.v2ray.ang.handler.UpdateCheckerManager
-import com.v2ray.ang.util.Utils
 
 /** Aviso en Inicio cuando el panel tiene una versión nueva de la app, con botón para bajarla. */
 @Composable
@@ -52,9 +52,16 @@ fun FenixUpdateBanner(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.fenix_update_title), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(r.latestVersion.orEmpty(), fontSize = 12.sp)
             }
-            Button(onClick = { Utils.openUri(context, r.downloadUrl) }) {
-                Text(stringResource(R.string.fenix_update_button))
+            val p = FenixUpdater.progress
+            Button(enabled = p < 0, onClick = { FenixUpdater.start(context, r.downloadUrl) }) {
+                Text(if (p >= 0) "$p%" else stringResource(R.string.fenix_update_button))
             }
+        }
+        if (FenixUpdater.progress >= 0) {
+            LinearProgressIndicator(
+                progress = { FenixUpdater.progress / 100f },
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+            )
         }
     }
 }

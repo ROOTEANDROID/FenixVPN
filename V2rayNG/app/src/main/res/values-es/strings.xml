@@ -864,4 +864,7 @@
     <string name="fenix_update_title">Hay una versión nueva</string>
     <string name="fenix_update_button">Actualizar</string>
     <string name="fenix_update_tool">Actualizar app</string>
+    <string name="fenix_update_failed">No se pudo descargar la actualización. Probá de nuevo.</string>
+    <string name="fenix_update_allow">Permití que FenixVPN instale apps y volvé a tocar Actualizar.</string>
+    <string name="fenix_update_downloading">Descargando actualización…</string>
 </resources>

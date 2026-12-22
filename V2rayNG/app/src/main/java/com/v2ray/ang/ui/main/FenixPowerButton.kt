@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,8 +58,11 @@ internal fun FenixPowerButton(
     running: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    diameter: Dp = 230.dp,
+    maxDiameter: Dp = 230.dp,
 ) {
+    // Se adapta a la pantalla: como mucho 230 dp, 62 % del ancho y 30 % del alto.
+    val conf = LocalConfiguration.current
+    val diameter = minOf(maxDiameter, (conf.screenWidthDp * 0.62f).dp, (conf.screenHeightDp * 0.30f).dp).coerceAtLeast(140.dp)
     val label = stringResource(if (running) R.string.acc_stop else R.string.acc_start)
     val stateLabel = stringResource(if (running) R.string.home_protected else R.string.home_not_protected)
     val interaction = remember { MutableInteractionSource() }

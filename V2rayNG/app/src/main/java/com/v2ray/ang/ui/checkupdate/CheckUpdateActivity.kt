@@ -116,7 +116,7 @@ fun CheckUpdateScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.dismissUpdateDialog()
-                    result.downloadUrl?.let { Utils.openUri(context, it) }
+                    result.downloadUrl?.let { com.v2ray.ang.fenix.FenixUpdater.start(context, it) }
                 }) {
                     Text(stringResource(R.string.update_now))
                 }

@@ -24,7 +24,7 @@ android {
         // Cassanova versioning: own version name, and a version code that grows with every CI build
         // (1000 + build number, above v2rayNG's 755 so older Cassanova builds update in place).
         versionCode = 1000 + cassanovaBuildNumber
-        versionName = "1.0.5"
+        versionName = "1.0.6"
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
