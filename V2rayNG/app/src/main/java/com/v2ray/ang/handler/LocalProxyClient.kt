@@ -18,7 +18,7 @@ object LocalProxyClient {
 
     /** The local HTTP proxy port when something listens on it (connected), else null. */
     fun port(): Int? {
-        val port = SettingsManager.getHttpPort()
+        val port = if (Edition.isSshOnly) SettingsManager.getSocksPort() else SettingsManager.getHttpPort()
         if (port <= 0) return null
         return try {
             Socket().use { it.connect(InetSocketAddress(AppConfig.LOOPBACK, port), PORT_CHECK_MS) }
@@ -30,7 +30,8 @@ object LocalProxyClient {
 
     /** Sends [builder]'s requests through the local proxy at [port] (with its login, if set). */
     fun useProxy(builder: OkHttpClient.Builder, port: Int): OkHttpClient.Builder {
-        builder.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(AppConfig.LOOPBACK, port)))
+        // FenixVPN SSH: el único proxy local es el SOCKS del túnel SSH.
+        builder.proxy(Proxy(if (Edition.isSshOnly) Proxy.Type.SOCKS else Proxy.Type.HTTP, InetSocketAddress(AppConfig.LOOPBACK, port)))
         val user = SettingsManager.getSocksUsername()
         val pass = SettingsManager.getSocksPassword()
         if (!user.isNullOrBlank() && !pass.isNullOrBlank()) {

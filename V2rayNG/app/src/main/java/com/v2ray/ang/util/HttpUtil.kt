@@ -238,7 +238,10 @@ object HttpUtil {
             .followRedirects(followRedirects)
             .followSslRedirects(followRedirects)
 
-        if (httpPort != 0) {
+        if (httpPort != 0 && com.v2ray.ang.handler.Edition.isSshOnly) {
+            // FenixVPN SSH: no hay proxy HTTP local (era de Xray); se usa el SOCKS del túnel SSH.
+            builder.proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress(LOOPBACK, com.v2ray.ang.handler.SettingsManager.getSocksPort())))
+        } else if (httpPort != 0) {
             builder.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(LOOPBACK, httpPort)))
             if (!proxyUsername.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
                 builder.proxyAuthenticator { _, response ->

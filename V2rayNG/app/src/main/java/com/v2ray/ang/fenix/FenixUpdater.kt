@@ -59,7 +59,25 @@ object FenixUpdater {
         }
     }
 
-    private fun download(context: Context, url: String): File {
+    /**
+     * Primero directo; si falla (p. ej. datos sin saldo, la app queda fuera de su propio VPN),
+     * por el SOCKS local de la conexión activa (Xray o el túnel SSH).
+     */
+    private fun download(context: Context, url: String): File = try {
+        download(context, url, null)
+    } catch (e: Exception) {
+        val proxy = java.net.Proxy(
+            java.net.Proxy.Type.SOCKS,
+            java.net.InetSocketAddress(com.v2ray.ang.AppConfig.LOOPBACK, com.v2ray.ang.handler.SettingsManager.getSocksPort())
+        )
+        try {
+            download(context, url, proxy)
+        } catch (_: Exception) {
+            throw e
+        }
+    }
+
+    private fun download(context: Context, url: String, proxy: java.net.Proxy?): File {
         val dir = File(context.cacheDir, "update").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val tmp = File(dir, "FenixVPN-update.part")
@@ -68,7 +86,7 @@ object FenixUpdater {
         var conn: HttpURLConnection
         var redirects = 0
         while (true) {
-            conn = (URL(current).openConnection() as HttpURLConnection).apply {
+            conn = ((if (proxy != null) URL(current).openConnection(proxy) else URL(current).openConnection()) as HttpURLConnection).apply {
                 connectTimeout = 20_000
                 readTimeout = 30_000
                 instanceFollowRedirects = true
