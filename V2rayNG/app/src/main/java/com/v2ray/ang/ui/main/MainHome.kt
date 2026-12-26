@@ -651,7 +651,7 @@ private fun BrandTitle(dark: Boolean) {
             color = if (dark) MaterialTheme.colorScheme.onBackground else Color.White,
         )
         Text(
-            text = if (com.v2ray.ang.handler.Edition.isLite) "VPN Lite" else "VPN",
+            text = if (com.v2ray.ang.handler.Edition.isSshOnly) "VPN SSH" else if (com.v2ray.ang.handler.Edition.isLite) "VPN Lite" else "VPN",
             fontSize = 18.sp,
             fontWeight = FontWeight.ExtraBold,
             color = BrandGold,

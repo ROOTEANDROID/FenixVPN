@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FenixVPN SSH: nombres propios de la versión solo SSH (pisan los de main). -->
+<resources>
+    <string name="app_name" translatable="false">FenixVPN SSH</string>
+    <string name="notification_channel_service">FenixVPN SSH service</string>
+    <string name="update_source_cassanova">Checks the panel for new FenixVPN SSH versions</string>
+    <string name="routing_preset_cassanova_default">FenixVPN SSH default</string>
+    <string name="widget_status_label">FenixVPN SSH status</string>
+    <string name="about_experimental_off">Experimental styles off: back to the FenixVPN SSH style</string>
+</resources>

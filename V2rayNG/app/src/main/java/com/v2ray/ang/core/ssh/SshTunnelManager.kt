@@ -43,7 +43,7 @@ object SshTunnelManager {
         LogUtil.i(TAG, "SSH: starting tunnel, mode=${settings.mode.key}")
         ConnLog.info(context.getString(R.string.connlog_ssh_start, settings.mode.key))
         val t = createEngine(
-            context, settings, AppConfig.PORT_SSH_SOCKS,
+            context, settings, sessionSocksPort(),
             logger = { line ->
                 LogUtil.i(TAG, "SSH: $line")
                 when (engineLineLevel(line)) {
@@ -73,6 +73,16 @@ object SshTunnelManager {
         )
         t.start()
         tunnel = t
+    }
+
+    /**
+     * FenixVPN SSH: no hay Xray en el medio, así que el túnel SSH escucha directo en el puerto
+     * SOCKS local que usa hev-socks5-tunnel (y el Auto Ping).
+     */
+    fun sessionSocksPort(): Int = if (com.v2ray.ang.handler.Edition.isSshOnly) {
+        com.v2ray.ang.handler.SettingsManager.getSocksPort().also { System.setProperty("fenix.socks.port", it.toString()) }
+    } else {
+        AppConfig.PORT_SSH_SOCKS
     }
 
     @Synchronized

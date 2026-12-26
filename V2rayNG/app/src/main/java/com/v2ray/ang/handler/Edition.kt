@@ -12,6 +12,9 @@ import com.v2ray.ang.enums.EConfigType
 object Edition {
     val isLite: Boolean get() = BuildConfig.LITE
 
+    /** FenixVPN SSH: solo perfiles SSH (sin Xray/V2Ray, Hysteria2 ni SlowDNS). */
+    val isSshOnly: Boolean get() = BuildConfig.SSH_ONLY
+
     /** FenixVPN: la Lite no limita protocolos (solo SlowDNS, ver [supportsSshMode]). */
     private const val RESTRICT = false
 
@@ -39,7 +42,8 @@ object Edition {
     )
 
     /** Whether this edition can add, import and connect [type]. */
-    fun supports(type: EConfigType, lite: Boolean = isLite): Boolean = !lite || !RESTRICT || type in liteTypes
+    fun supports(type: EConfigType, lite: Boolean = isLite): Boolean =
+        if (isSshOnly) type == EConfigType.SSH else !lite || !RESTRICT || type in liteTypes
 
     /**
      * The first outbound protocol of the custom JSON [raw] that Lite cannot run, or null when
@@ -65,5 +69,5 @@ object Edition {
 
     /** Whether this edition can import and connect the custom JSON config [raw]. */
     fun supportsCustom(raw: String?, lite: Boolean = isLite): Boolean =
-        !lite || unsupportedCustomProtocol(raw) == null
+        !isSshOnly && (!lite || unsupportedCustomProtocol(raw) == null)
 }

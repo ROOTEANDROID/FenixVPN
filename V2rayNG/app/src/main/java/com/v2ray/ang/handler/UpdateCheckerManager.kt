@@ -26,7 +26,8 @@ object UpdateCheckerManager {
      */
     @Suppress("UNUSED_PARAMETER")
     suspend fun checkForUpdate(includePreRelease: Boolean = false): CheckUpdateResult = withContext(Dispatchers.IO) {
-        val url = if (com.v2ray.ang.BuildConfig.LITE) "${AppConfig.FENIX_PANEL_URL}/static/app/version-lite.json" else AppConfig.FENIX_VERSION_URL
+        val url = if (com.v2ray.ang.BuildConfig.SSH_ONLY) "${AppConfig.FENIX_PANEL_URL}/static/app/version-ssh.json"
+            else if (com.v2ray.ang.BuildConfig.LITE) "${AppConfig.FENIX_PANEL_URL}/static/app/version-lite.json" else AppConfig.FENIX_VERSION_URL
         var response = HttpUtil.getUrlContent(UrlContentRequest(url = url, timeout = 8000))
         if (response.isNullOrEmpty()) {
             response = HttpUtil.getUrlContent(

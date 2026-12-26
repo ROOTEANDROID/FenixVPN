@@ -63,8 +63,10 @@ class TProxyService(
 
     private fun buildConfig(): String {
         val socksPort = SettingsManager.getSocksPort()
-        val socksUsername = SettingsManager.getSocksUsername()
-        val socksPassword = SettingsManager.getSocksPassword()
+        // FenixVPN SSH: el SOCKS es el del túnel SSH, sin usuario/contraseña.
+        val sshOnly = com.v2ray.ang.handler.Edition.isSshOnly
+        val socksUsername = if (sshOnly) null else SettingsManager.getSocksUsername()
+        val socksPassword = if (sshOnly) null else SettingsManager.getSocksPassword()
         val vpnConfig = SettingsManager.getCurrentVpnInterfaceAddressConfig()
         val escapedSocksUsername = socksUsername?.replace("'", "''")
         val escapedSocksPassword = socksPassword?.replace("'", "''")

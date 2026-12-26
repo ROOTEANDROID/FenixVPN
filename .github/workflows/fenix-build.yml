@@ -107,12 +107,19 @@ jobs:
         ./gradlew :app:assembleLiteRelease "-PABI_FILTERS=arm64-v8a;armeabi-v7a" -PcassanovaSlim=true -PcassanovaBuild=${{ github.run_number }} "-PcassanovaLockKey=${{ secrets.FENIX_LOCK_KEY }}"
         ls -la app/build/outputs/apk/lite/release/
 
+    # FenixVPN SSH: solo SSH (sin Xray, Hysteria2 ni SlowDNS), R8 + recorte, arm64 y armeabi-v7a.
+    - name: APK SSH
+      run: |
+        cd V2rayNG
+        ./gradlew :app:assembleSshRelease "-PABI_FILTERS=arm64-v8a;armeabi-v7a" -PcassanovaSlim=true -PcassanovaBuild=${{ github.run_number }} "-PcassanovaLockKey=${{ secrets.FENIX_LOCK_KEY }}"
+        ls -la app/build/outputs/apk/ssh/release/
+
     - name: Publicar release
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
         TAG="build-${{ github.run_number }}"
-        gh release create "$TAG" V2rayNG/app/build/outputs/apk/playstore/release/*.apk V2rayNG/app/build/outputs/apk/lite/release/*.apk \
+        gh release create "$TAG" V2rayNG/app/build/outputs/apk/playstore/release/*.apk V2rayNG/app/build/outputs/apk/lite/release/*.apk V2rayNG/app/build/outputs/apk/ssh/release/*.apk \
           --latest --target "${{ github.sha }}" \
           --title "FenixVPN build ${{ github.run_number }} (sin firmar)" \
           --notes "APK sin firmar generado por GitHub Actions. Código fuente: este repositorio (GPL-3.0)."

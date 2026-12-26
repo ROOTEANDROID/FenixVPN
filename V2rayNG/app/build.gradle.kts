@@ -24,7 +24,7 @@ android {
         // Cassanova versioning: own version name, and a version code that grows with every CI build
         // (1000 + build number, above v2rayNG's 755 so older Cassanova builds update in place).
         versionCode = 1000 + cassanovaBuildNumber
-        versionName = "1.0.7"
+        versionName = "1.0.8"
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
@@ -62,6 +62,7 @@ android {
         buildConfigField("String", "LOCK_KEY", "\"$maskedLockKey\"")
         buildConfigField("int", "CASSANOVA_BUILD", "$cassanovaBuildNumber")
         buildConfigField("boolean", "LITE", "false")
+        buildConfigField("boolean", "SSH_ONLY", "false")
         // Cassanova: launcher shortcuts (res/xml/shortcuts.xml) must name this app's package.
         resValue("string", "shortcut_target_package", "com.fenixvpn.app")
     }
@@ -96,6 +97,15 @@ android {
             resValue("string", "shortcut_target_package", "com.fenixvpn.app.lite")
             buildConfigField("String", "DISTRIBUTION", "\"Lite\"")
             buildConfigField("boolean", "LITE", "true")
+        }
+        // FenixVPN SSH: solo SSH (payload/SSL/WebSocket + udpgw). Sin Xray, Hysteria2 ni SlowDNS.
+        create("ssh") {
+            dimension = "distribution"
+            applicationIdSuffix = ".ssh"
+            resValue("string", "shortcut_target_package", "com.fenixvpn.app.ssh")
+            buildConfigField("String", "DISTRIBUTION", "\"SSH\"")
+            buildConfigField("boolean", "LITE", "true")
+            buildConfigField("boolean", "SSH_ONLY", "true")
         }
     }
 
@@ -140,6 +150,7 @@ android {
                 }
         } else {
             val isLite = variant.productFlavors.any { it.name == "lite" }
+            val isSsh = variant.productFlavors.any { it.name == "ssh" }
             val versionCodes =
                 mapOf("armeabi-v7a" to 4, "arm64-v8a" to 4, "x86" to 4, "x86_64" to 4, "universal" to 4)
 
@@ -151,7 +162,7 @@ android {
                     else
                         "universal"
 
-                    val edition = if (isLite) "FenixVPN_Lite" else "FenixVPN"
+                    val edition = if (isSsh) "FenixVPN_SSH" else if (isLite) "FenixVPN_Lite" else "FenixVPN"
                     output.outputFileName = "${edition}_${variant.versionName}-b${cassanovaBuildNumber}_${abi}.apk"
                     if (versionCodes.containsKey(abi)) {
                         output.versionCodeOverride =
@@ -214,11 +225,19 @@ androidComponents {
     onVariants(selector().withFlavor("distribution" to "lite")) { variant ->
         variant.packaging.jniLibs.excludes.addAll(listOf("**/libdnstt.so"))
     }
+    // FenixVPN SSH: tampoco lleva SlowDNS (libdnstt); Xray no se agrega (ver dependencias).
+    onVariants(selector().withFlavor("distribution" to "ssh")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll(listOf("**/libdnstt.so", "**/libgojni.so"))
+    }
 }
 
 dependencies {
     // Core Libraries
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
+    // Xray (libv2ray.aar) en todas menos FenixVPN SSH, que usa src/ssh/java/libv2ray (reemplazo sin Xray).
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+    "playstoreImplementation"(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
+    "liteImplementation"(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
+    "fdroidImplementation"(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
 
     // AndroidX Core Libraries
     implementation(libs.androidx.core.ktx)
