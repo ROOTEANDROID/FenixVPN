@@ -105,6 +105,7 @@ object SshTunnelManager {
         onBanner: (String) -> Unit = {},
     ): SshEngine {
         val libDir = context.applicationInfo.nativeLibraryDir
+        NativeSshTunnel.dnsCachePath = File(context.filesDir, "ssh-dns-cache.json").absolutePath
         val dnstt = File(libDir, DNSTT_LIB).takeIf { it.exists() }
         val native = File(libDir, NativeSshTunnel.LIB_NAME).takeIf { it.exists() }
         val choice = MmkvManager.decodeSettingsString(AppConfig.PREF_SSH_ENGINE, AppConfig.SSH_ENGINE_NATIVE)

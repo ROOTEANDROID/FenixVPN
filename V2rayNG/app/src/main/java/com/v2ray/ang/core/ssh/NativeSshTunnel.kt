@@ -129,6 +129,10 @@ class NativeSshTunnel(
     }
 
     companion object {
+        /** Archivo de caché DNS del servidor (lo fija la app al iniciar, ver SshTunnelManager). */
+        @Volatile
+        var dnsCachePath: String? = null
+
         const val EARLY_EXIT_MS = 10_000L
 
         const val LIB_NAME = "libcassh.so"
@@ -160,6 +164,7 @@ class NativeSshTunnel(
                 append(",\"proxyPort\":").append(settings.proxyPort)
                 append(",\"dnsttPort\":").append(dnsttPort)
                 append(",\"udpgwPort\":").append(settings.udpgwPort)
+                dnsCachePath?.let { append(",\"dnsCache\":").append(jsonString(it)) }
                 if (com.v2ray.ang.BuildConfig.LITE) append(",\"keepaliveSec\":30")
                 append(",\"listen\":").append(jsonString("${SshTransport.LOOPBACK}:$socksPort"))
                 append(",\"variants\":").append(variants)

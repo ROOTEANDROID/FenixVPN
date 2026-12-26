@@ -53,6 +53,9 @@ type Config struct {
 	Variants  []Variant `json:"variants"`
 	// FenixVPN Lite: keepalive más espaciado para gastar menos batería (0 = 15 s).
 	KeepaliveSec int `json:"keepaliveSec"`
+	// FenixVPN: archivo donde se guarda la última IP que resolvió cada host. Si el DNS de la red
+	// falla al reconectar (pasa en datos móviles), se usa esa IP en vez de cortar.
+	DnsCache string `json:"dnsCache"`
 }
 
 func (c *Config) usesTLS() bool     { return c.Mode == "ssl" || c.Mode == "ssl_payload" }

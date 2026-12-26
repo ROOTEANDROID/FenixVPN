@@ -213,7 +213,7 @@ func (t *tunnel) connect(v Variant) (*ssh.Client, error) {
 	c := t.cfg
 	addr := t.target(v)
 	logf("Connecting to %s (%s)", addr, c.Mode)
-	raw, err := net.DialTimeout("tcp", addr, dialTimeout)
+	raw, err := net.DialTimeout("tcp", resolveCached(addr, c.DnsCache), dialTimeout)
 	if err != nil {
 		return nil, err
 	}
