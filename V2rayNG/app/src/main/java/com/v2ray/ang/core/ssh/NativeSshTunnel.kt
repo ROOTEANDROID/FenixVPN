@@ -121,6 +121,13 @@ class NativeSshTunnel(
 
     override fun isConnected(): Boolean = connected.get() && process?.isAlive == true
 
+    override fun reconnect() {
+        try {
+            stdin?.let { synchronized(it) { it.write("RECONNECT\n".toByteArray()); it.flush() } }
+        } catch (_: Exception) {
+        }
+    }
+
     /** One line of engine output. */
     sealed interface EngineLine {
         data class Status(val status: SshStatus) : EngineLine

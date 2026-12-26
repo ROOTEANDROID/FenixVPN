@@ -302,7 +302,9 @@ object CoreServiceManager {
         networkMonitor = NetworkMonitor(
             connectivity = connectivity,
             onUnderlyingNetworksChanged = { networks -> serviceControl?.get()?.setUnderlyingNetworks(networks) },
-            onHandover = { reloadCore() },
+            // SSH: only the SSH session reconnects; the VPN and the core stay up (the core only
+            // talks to the local SOCKS port). Other profiles reload the core as before.
+            onHandover = { if (!quickSshReconnect(service)) reloadCore() },
         ).also { it.register() }
     }
 
@@ -348,7 +350,21 @@ object CoreServiceManager {
      * Auto Ping reset: rebuilds the connection in place like a network handover (the SSH tunnel is
      * restarted by launchCore). Called from AutoPingManager's IO coroutine, never the main thread.
      */
-    fun resetConnection(): Boolean = reloadCore()
+    fun resetConnection(): Boolean {
+        if (SshTunnelManager.isActive()) {
+            // Auto Ping: the engine is already reconnecting, a reset now would only start over.
+            if (SshTunnelManager.lastStatus != com.v2ray.ang.core.ssh.SshStatus.CONNECTED) return true
+            getService()?.let { if (quickSshReconnect(it)) return true }
+        }
+        return reloadCore()
+    }
+
+    private fun quickSshReconnect(service: Service): Boolean {
+        if (!isRunning() || isReloading || !SshTunnelManager.isActive()) return false
+        ConnLog.attach(service)
+        ConnLog.warn(service.getString(R.string.connlog_ssh_quick))
+        return SshTunnelManager.reconnect()
+    }
 
     /** Proxy Tethering: how other devices reach the tunnel, like HTTP Custom's guide. */
     private fun logTetherGuide(service: Service) {

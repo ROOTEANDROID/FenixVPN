@@ -712,6 +712,7 @@
     <string name="home_all_configs">All configs</string>
     <string name="connlog_start">Starting %1$s (%2$s)…</string>
     <string name="connlog_core_ok">Core running, connection ready</string>
+    <string name="connlog_ssh_quick">Network changed: reconnecting SSH only (VPN stays on)…</string>
     <string name="connlog_reload">Network changed or reset, reconnecting…</string>
     <string name="connlog_failed">Failed: %1$s</string>
     <string name="connlog_stopped">Connection stopped</string>

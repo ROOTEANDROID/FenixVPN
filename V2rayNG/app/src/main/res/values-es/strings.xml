@@ -617,6 +617,7 @@
     <string name="home_all_configs">Todas las configuraciones</string>
     <string name="connlog_start">Iniciando %1$s (%2$s)…</string>
     <string name="connlog_core_ok">Núcleo en marcha, conexión lista</string>
+    <string name="connlog_ssh_quick">La red cambió: reconectando solo el SSH (el VPN sigue activo)…</string>
     <string name="connlog_reload">La red cambió o se reinició, reconectando…</string>
     <string name="connlog_failed">Falló: %1$s</string>
     <string name="connlog_stopped">Conexión detenida</string>

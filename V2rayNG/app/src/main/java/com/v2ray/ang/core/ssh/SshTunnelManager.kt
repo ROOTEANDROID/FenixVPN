@@ -33,6 +33,24 @@ object SshTunnelManager {
 
     private var tunnel: SshEngine? = null
 
+    /** Last status the engine reported; RECONNECTING/CONNECTING while it is already on it. */
+    @Volatile
+    var lastStatus: SshStatus? = null
+        private set
+
+    /** Whether an SSH tunnel is running (the selected profile is SSH). */
+    fun isActive(): Boolean = tunnel != null
+
+    /**
+     * Network handover: reconnects only the SSH session (the VPN, the core and the SOCKS port stay
+     * up). Returns false when no SSH tunnel runs, so the caller falls back to a full reload.
+     */
+    fun reconnect(): Boolean {
+        val t = tunnel ?: return false
+        t.reconnect()
+        return true
+    }
+
     /** Starts (or restarts) the tunnel when [profile] is an SSH profile; stops it otherwise. */
     @Synchronized
     fun startIfNeeded(context: Context, profile: ProfileItem) {
@@ -54,6 +72,7 @@ object SshTunnelManager {
                 }
             },
             onStatus = { status ->
+                lastStatus = status
                 when (status) {
                     SshStatus.CONNECTING -> ConnLog.info(context.getString(R.string.connlog_ssh_connecting))
                     SshStatus.CONNECTED -> ConnLog.ok(context.getString(R.string.connlog_ssh_connected))
@@ -71,6 +90,7 @@ object SshTunnelManager {
             },
             onBanner = { html -> ConnLog.banner(html) },
         )
+        lastStatus = SshStatus.CONNECTING
         t.start()
         tunnel = t
     }
@@ -193,4 +213,8 @@ private class FallbackSshEngine(
     }
 
     override fun isConnected(): Boolean = current?.isConnected() == true
+
+    override fun reconnect() {
+        current?.reconnect()
+    }
 }

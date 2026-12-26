@@ -15,6 +15,9 @@ interface SshEngine {
     fun start()
     fun stop()
     fun isConnected(): Boolean
+
+    /** Drops the SSH session and reconnects right away, keeping the SOCKS port (network handover). */
+    fun reconnect() {}
 }
 
 /**
@@ -82,6 +85,11 @@ class SshTunnel(
     }
 
     override fun isConnected(): Boolean = session?.isConnected == true
+
+    override fun reconnect() {
+        // connectLoop sees the dead session within MONITOR_INTERVAL_MS and connects again.
+        session?.disconnect()
+    }
 
     private fun awaitSession(timeoutMs: Long): Session? {
         val deadline = System.currentTimeMillis() + timeoutMs

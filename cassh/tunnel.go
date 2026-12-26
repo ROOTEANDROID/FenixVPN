@@ -38,13 +38,14 @@ type tunnel struct {
 	client  *ssh.Client
 	stopped bool
 	variant int
+	wake    chan struct{} // kick() interrupts the backoff wait
 }
 
 func newTunnel(cfg *Config) *tunnel {
 	if len(cfg.Variants) == 0 {
 		cfg.Variants = []Variant{{}}
 	}
-	t := &tunnel{cfg: cfg}
+	t := &tunnel{cfg: cfg, wake: make(chan struct{}, 1)}
 	t.cond = sync.NewCond(&t.mu)
 	return t
 }
@@ -78,6 +79,22 @@ func (t *tunnel) stop() {
 	t.cond.Broadcast()
 	t.mu.Unlock()
 	if c != nil {
+		_ = c.Close()
+	}
+}
+
+// kick drops the current session (if any) and skips the backoff wait, so the run loop reconnects
+// at once. Used when the phone's network was rebuilt: the old TCP connection is dead anyway.
+func (t *tunnel) kick() {
+	t.mu.Lock()
+	c := t.client
+	t.mu.Unlock()
+	select {
+	case t.wake <- struct{}{}:
+	default:
+	}
+	if c != nil {
+		logf("Red nueva: reconectando SSH")
 		_ = c.Close()
 	}
 }
@@ -120,7 +137,11 @@ func (t *tunnel) run() {
 			if n > 1 {
 				t.variant++
 			}
-			time.Sleep(backoff(attempt))
+			select {
+			case <-time.After(backoff(attempt)):
+			case <-t.wake:
+				attempt = 0
+			}
 			continue
 		}
 		t.mu.Lock()
@@ -133,6 +154,10 @@ func (t *tunnel) run() {
 		t.cond.Broadcast()
 		t.mu.Unlock()
 
+		select { // a kick from before this session is stale
+		case <-t.wake:
+		default:
+		}
 		logf("SSH connected (%s)", string(client.ServerVersion()))
 		everConnected = true
 		attempt = 0

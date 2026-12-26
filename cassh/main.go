@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"sync"
 )
 
@@ -101,8 +102,17 @@ func main() {
 	go srv.serve()
 	go tunnel.run()
 
-	// The app closes stdin (or dies) to stop the engine.
-	_, _ = io.Copy(io.Discard, in)
+	// The app closes stdin (or dies) to stop the engine. A "RECONNECT" line drops the SSH session
+	// and connects again right away (network handover), keeping the SOCKS port up.
+	for {
+		l, err := in.ReadString('\n')
+		if strings.TrimSpace(l) == "RECONNECT" {
+			tunnel.kick()
+		}
+		if err != nil {
+			break
+		}
+	}
 	tunnel.stop()
 	srv.close()
 	os.Exit(0)
