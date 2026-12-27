@@ -1,7 +1,7 @@
 package com.v2ray.ang.fenix
 
 import com.v2ray.ang.AppConfig
-import com.v2ray.ang.dto.EConfigType
+import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.handler.ConfigLockManager
 import com.v2ray.ang.handler.LocalProxyClient
 import com.v2ray.ang.handler.MmkvManager
