@@ -17,8 +17,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * Descarga la actualización dentro de la app (sin navegador) y abre el instalador de Android.
@@ -60,70 +58,63 @@ object FenixUpdater {
     }
 
     /**
-     * Primero directo; si falla (p. ej. datos sin saldo, la app queda fuera de su propio VPN),
-     * por el SOCKS local de la conexión activa (Xray o el túnel SSH).
+     * La app está fuera de su propio VPN: sin saldo, una descarga directa no sale. Si hay una
+     * conexión activa, se baja primero por su proxy local (HTTP de Xray en completa/Lite, SOCKS del
+     * túnel SSH en la versión SSH, con DNS remoto) y, si eso falla, directo; sin conexión, directo.
      */
-    private fun download(context: Context, url: String): File = try {
-        download(context, url, null)
-    } catch (e: Exception) {
-        val proxy = java.net.Proxy(
-            java.net.Proxy.Type.SOCKS,
-            java.net.InetSocketAddress(com.v2ray.ang.AppConfig.LOOPBACK, com.v2ray.ang.handler.SettingsManager.getSocksPort())
-        )
-        try {
-            download(context, url, proxy)
-        } catch (_: Exception) {
-            throw e
+    private fun download(context: Context, url: String): File {
+        val port = com.v2ray.ang.handler.LocalProxyClient.port()
+        if (port == null) return download(context, url, null)
+        return try {
+            download(context, url, port)
+        } catch (e: Exception) {
+            com.v2ray.ang.util.LogUtil.w(com.v2ray.ang.AppConfig.TAG, "FenixVPN: descarga por proxy falló: ${e.message}")
+            try {
+                download(context, url, null)
+            } catch (_: Exception) {
+                throw e
+            }
         }
     }
 
-    private fun download(context: Context, url: String, proxy: java.net.Proxy?): File {
+    private fun download(context: Context, url: String, proxyPort: Int?): File {
         val dir = File(context.cacheDir, "update").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val tmp = File(dir, "FenixVPN-update.part")
         val out = File(dir, "FenixVPN-update.apk")
-        var current = url
-        var conn: HttpURLConnection
-        var redirects = 0
-        while (true) {
-            conn = ((if (proxy != null) URL(current).openConnection(proxy) else URL(current).openConnection()) as HttpURLConnection).apply {
-                connectTimeout = 20_000
-                readTimeout = 30_000
-                instanceFollowRedirects = true
-            }
-            val code = conn.responseCode
-            if (code in 300..399 && redirects < 5) {
-                current = URL(URL(current), conn.getHeaderField("Location")).toString()
-                conn.disconnect()
-                redirects++
-                continue
-            }
-            if (code != 200) throw IllegalStateException("HTTP $code")
-            break
-        }
-        val total = conn.contentLengthLong
-        conn.inputStream.use { input ->
-            tmp.outputStream().use { output ->
-                val buf = ByteArray(64 * 1024)
-                var done = 0L
-                var last = -1
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    output.write(buf, 0, n)
-                    done += n
-                    if (total > 0) {
-                        val p = ((done * 100) / total).toInt().coerceIn(0, 99)
-                        if (p != last) {
-                            last = p
-                            scope.launch { progress = p }
+        val builder = okhttp3.OkHttpClient.Builder()
+            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+        if (proxyPort != null) com.v2ray.ang.handler.LocalProxyClient.useProxy(builder, proxyPort)
+        val req = okhttp3.Request.Builder().url(url).build()
+        builder.build().newCall(req).execute().use { resp ->
+            if (resp.code != 200) throw IllegalStateException("HTTP ${resp.code}")
+            val body = resp.body
+            val total = body.contentLength()
+            body.byteStream().use { input ->
+                tmp.outputStream().use { output ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    var last = -1
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        output.write(buf, 0, n)
+                        done += n
+                        if (total > 0) {
+                            val p = ((done * 100) / total).toInt().coerceIn(0, 99)
+                            if (p != last) {
+                                last = p
+                                scope.launch { progress = p }
+                            }
                         }
                     }
                 }
             }
+            if (total > 0 && tmp.length() != total) throw IllegalStateException("incompleto")
         }
-        conn.disconnect()
-        if (total > 0 && tmp.length() != total) throw IllegalStateException("incompleto")
         if (!tmp.renameTo(out)) throw IllegalStateException("rename")
         return out
     }
