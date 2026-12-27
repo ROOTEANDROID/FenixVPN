@@ -868,4 +868,15 @@
     <string name="fenix_update_failed">No se pudo descargar la actualización. Probá de nuevo.</string>
     <string name="fenix_update_allow">Permití que FenixVPN instale apps y volvé a tocar Actualizar.</string>
     <string name="fenix_update_downloading">Descargando actualización…</string>
+    <string name="fenix_expiry_error">No se pudo consultar %1$s</string>
+    <string name="fenix_expiry_unlimited">Tu cuenta no vence</string>
+    <string name="fenix_expiry_date">Vence el %1$s a las %2$s</string>
+    <string name="fenix_expiry_expired">Vencido</string>
+    <string name="fenix_expiry_hours">Te quedan %1$d h %2$d min</string>
+    <string name="fenix_expiry_warning">Te queda menos de un día: renová para no quedarte sin conexión.</string>
+    <string name="fenix_expiry_footer">Usuario %1$s · hasta %2$d conexiones · tocá para actualizar</string>
+    <plurals name="fenix_expiry_days">
+        <item quantity="one">Te queda %d día</item>
+        <item quantity="other">Te quedan %d días</item>
+    </plurals>
 </resources>

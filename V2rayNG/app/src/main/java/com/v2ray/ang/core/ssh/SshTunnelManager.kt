@@ -75,7 +75,10 @@ object SshTunnelManager {
                 lastStatus = status
                 when (status) {
                     SshStatus.CONNECTING -> ConnLog.info(context.getString(R.string.connlog_ssh_connecting))
-                    SshStatus.CONNECTED -> ConnLog.ok(context.getString(R.string.connlog_ssh_connected))
+                    SshStatus.CONNECTED -> {
+                        ConnLog.ok(context.getString(R.string.connlog_ssh_connected))
+                        com.v2ray.ang.fenix.FenixExpiry.checkFromService(settings.username, settings.password)
+                    }
                     SshStatus.RECONNECTING -> ConnLog.warn(context.getString(R.string.connlog_ssh_reconnecting))
                 }
                 NotificationManager.updateSshStatus(

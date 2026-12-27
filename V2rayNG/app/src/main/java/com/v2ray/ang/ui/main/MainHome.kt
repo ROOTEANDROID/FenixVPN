@@ -247,6 +247,7 @@ private fun HomeStyleA(
         ) {
             home.tether?.let { TetherCard(it) }
             com.v2ray.ang.fenix.FenixUpdateBanner()
+            com.v2ray.ang.fenix.FenixExpiryCard(home.isRunning)
             com.v2ray.ang.fenix.FenixAccountCard()
             StatsRow3D(home)
             SpeedSparkline(home.speedHistory)
@@ -428,6 +429,9 @@ private fun HomeStyleC(
         ) {
             Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 com.v2ray.ang.fenix.FenixUpdateBanner()
+            }
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                com.v2ray.ang.fenix.FenixExpiryCard(home.isRunning)
             }
             Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 com.v2ray.ang.fenix.FenixAccountCard()
