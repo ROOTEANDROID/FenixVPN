@@ -874,9 +874,24 @@
     <string name="fenix_expiry_expired">Vencido</string>
     <string name="fenix_expiry_hours">Te quedan %1$d h %2$d min</string>
     <string name="fenix_expiry_warning">Te queda menos de un día: renová para no quedarte sin conexión.</string>
-    <string name="fenix_expiry_footer">Usuario %1$s · hasta %2$d conexiones · tocá para actualizar</string>
+    <string name="fenix_expiry_footer">Usuario %1$s · hasta %2$s · tocá para renovar</string>
     <plurals name="fenix_expiry_days">
         <item quantity="one">Te queda %d día</item>
         <item quantity="other">Te quedan %d días</item>
+    </plurals>
+    <string name="fenix_expiry_refresh">Actualizar días</string>
+    <string name="fenix_expiry_refreshed">Días actualizados</string>
+    <string name="fenix_expiry_refresh_failed">No se pudo actualizar, probá más tarde</string>
+    <string name="fenix_renew_title">Renovar tu usuario</string>
+    <string name="fenix_renew_current">Usuario %1$s · vence el %2$s</string>
+    <string name="fenix_renew_week">Renovar 1 semana (7 días)</string>
+    <string name="fenix_renew_month">Renovar 1 mes (30 días)</string>
+    <string name="fenix_renew_week_text">1 semana (7 días)</string>
+    <string name="fenix_renew_month_text">1 mes (30 días)</string>
+    <string name="fenix_renew_message">¡Hola! Quiero renovar mi usuario %1$s de FenixVPN por %2$s.</string>
+    <string name="fenix_renew_message_exp">Actualmente vence el %1$s.</string>
+    <plurals name="fenix_expiry_connections">
+        <item quantity="one">%d conexión</item>
+        <item quantity="other">%d conexiones</item>
     </plurals>
 </resources>
