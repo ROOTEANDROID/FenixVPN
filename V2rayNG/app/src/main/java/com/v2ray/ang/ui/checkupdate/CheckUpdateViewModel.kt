@@ -22,6 +22,13 @@ class CheckUpdateViewModel(application: Application) : BaseViewModel(application
     private val _updateResult = MutableStateFlow<CheckUpdateResult?>(null)
     val updateResult: StateFlow<CheckUpdateResult?> = _updateResult.asStateFlow()
 
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    fun dismissError() {
+        _error.value = null
+    }
+
     private val _showUpdateDialog = MutableStateFlow(false)
     val showUpdateDialog: StateFlow<Boolean> = _showUpdateDialog.asStateFlow()
 
@@ -42,7 +49,7 @@ class CheckUpdateViewModel(application: Application) : BaseViewModel(application
                 }
             } catch (e: Exception) {
                 LogUtil.e(AppConfig.TAG, "Failed to check for updates", e)
-                toastError(R.string.toast_failure)
+                _error.value = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
             }
         }
     }

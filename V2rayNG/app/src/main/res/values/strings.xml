@@ -1005,4 +1005,8 @@
         <item quantity="one">%d connection</item>
         <item quantity="other">%d connections</item>
     </plurals>
+    <string name="fenix_update_check_failed">Could not check for updates</string>
+    <string name="fenix_update_browser">Download in browser</string>
+    <string name="fenix_update_retry">Retry</string>
+    <string name="fenix_update_failed_reason">Download failed (%1$s). Opening the browser…</string>
 </resources>

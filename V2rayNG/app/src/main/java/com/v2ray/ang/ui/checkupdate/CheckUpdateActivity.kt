@@ -3,6 +3,7 @@ package com.v2ray.ang.ui.checkupdate
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +64,7 @@ fun CheckUpdateScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val showUpdateDialog by viewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val updateResult by viewModel.updateResult.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
 
     val libVersion = CoreNativeManager.getLibVersion()
     val versionText = stringResource(R.string.about_build_line, BuildConfig.VERSION_NAME, BuildConfig.CASSANOVA_BUILD) +
@@ -98,6 +100,26 @@ fun CheckUpdateScreen(
         }
     }
 
+    error?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissError() },
+            title = { Text(stringResource(R.string.fenix_update_check_failed)) },
+            text = { Text(msg) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.dismissError()
+                    com.v2ray.ang.fenix.FenixUpdater.openInBrowser(context, com.v2ray.ang.handler.UpdateCheckerManager.browserApkUrl())
+                }) { Text(stringResource(R.string.fenix_update_browser)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissError(); viewModel.checkForUpdates() }) {
+                    Text(stringResource(R.string.fenix_update_retry))
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    }
+
     if (showUpdateDialog && updateResult != null) {
         val result = updateResult!!
         AlertDialog(
@@ -122,8 +144,16 @@ fun CheckUpdateScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
-                    Text(stringResource(R.string.action_cancel))
+                Row {
+                    TextButton(onClick = {
+                        viewModel.dismissUpdateDialog()
+                        com.v2ray.ang.fenix.FenixUpdater.openInBrowser(context, result.downloadUrl ?: com.v2ray.ang.handler.UpdateCheckerManager.browserApkUrl())
+                    }) {
+                        Text(stringResource(R.string.fenix_update_browser))
+                    }
+                    TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface

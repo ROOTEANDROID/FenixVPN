@@ -41,19 +41,32 @@ object FenixUpdater {
         }
         progress = 0
         scope.launch {
+            var error: String? = null
             val file = try {
                 withContext(Dispatchers.IO) { download(app, url) }
             } catch (e: Exception) {
+                error = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
                 null
             }
             progress = -1
             if (file == null) {
-                Toast.makeText(app, R.string.fenix_update_failed, Toast.LENGTH_LONG).show()
+                // Muestra el motivo real y abre el navegador como respaldo.
+                Toast.makeText(app, app.getString(R.string.fenix_update_failed_reason, error.orEmpty()), Toast.LENGTH_LONG).show()
+                openInBrowser(app, url)
             } else {
                 downloadedFile = file
                 downloadedUrl = url
                 install(context, file)
             }
+        }
+    }
+
+    /** Abre la URL del APK en el navegador (respaldo si la descarga interna falla). */
+    fun openInBrowser(context: Context, url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            Toast.makeText(context, url, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -71,8 +84,8 @@ object FenixUpdater {
             com.v2ray.ang.util.LogUtil.w(com.v2ray.ang.AppConfig.TAG, "FenixVPN: descarga por proxy falló: ${e.message}")
             try {
                 download(context, url, null)
-            } catch (_: Exception) {
-                throw e
+            } catch (e2: Exception) {
+                throw IllegalStateException("VPN: ${e.javaClass.simpleName} ${e.message.orEmpty()} · directo: ${e2.javaClass.simpleName} ${e2.message.orEmpty()}")
             }
         }
     }
@@ -88,7 +101,7 @@ object FenixUpdater {
             .followRedirects(true)
             .followSslRedirects(true)
         if (proxyPort != null) com.v2ray.ang.handler.LocalProxyClient.useProxy(builder, proxyPort)
-        val req = okhttp3.Request.Builder().url(url).build()
+        val req = okhttp3.Request.Builder().url(url).header("User-Agent", com.v2ray.ang.handler.UpdateCheckerManager.userAgent).build()
         builder.build().newCall(req).execute().use { resp ->
             if (resp.code != 200) throw IllegalStateException("HTTP ${resp.code}")
             val body = resp.body

@@ -894,4 +894,8 @@
         <item quantity="one">%d conexión</item>
         <item quantity="other">%d conexiones</item>
     </plurals>
+    <string name="fenix_update_check_failed">No se pudo buscar la actualización</string>
+    <string name="fenix_update_browser">Descargar en el navegador</string>
+    <string name="fenix_update_retry">Reintentar</string>
+    <string name="fenix_update_failed_reason">No se pudo descargar (%1$s). Abriendo el navegador…</string>
 </resources>

@@ -24,22 +24,66 @@ object UpdateCheckerManager {
      * y avisa si su número de build es mayor que [BuildConfig.CASSANOVA_BUILD].
      * Formato: {"build":5,"version":"1.0.4","notes":"…","url":"…universal…","url_arm64":"…"}
      */
+    /** Dominios del panel: el de siempre y el eu.org de respaldo. */
+    private val PANEL_HOSTS = listOf(AppConfig.FENIX_PANEL_URL, "https://fenixvpn.rooteandroid1.eu.org")
+
+    private fun versionFile(): String = when {
+        BuildConfig.SSH_ONLY -> "version-ssh.json"
+        BuildConfig.LITE -> "version-lite.json"
+        else -> "version.json"
+    }
+
+    /** APK de esta edición en el panel (para "Descargar en el navegador"). */
+    fun browserApkUrl(): String {
+        val arm64 = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
+        val name = when {
+            BuildConfig.SSH_ONLY -> "FenixVPN-SSH"
+            BuildConfig.LITE -> "FenixVPN-Lite"
+            else -> "FenixVPN"
+        } + (if (arm64) "-arm64" else "") + ".apk"
+        return "https://fenixvpn.rooteandroid1.eu.org/static/app/$name"
+    }
+
+    val userAgent: String get() = "FenixVPN/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
+
+    /**
+     * Baja [path] del panel probando, en orden: por el proxy local de la conexión activa (la app
+     * queda fuera de su propio VPN, así que sin saldo lo directo no sale) y directo, en cada dominio.
+     * Si todo falla, la excepción trae el motivo de cada intento.
+     */
+    fun fetchPanel(path: String): String {
+        val port = LocalProxyClient.port()
+        val errors = mutableListOf<String>()
+        for (host in PANEL_HOSTS) {
+            val routes: List<Int?> = if (port != null) listOf(port, null) else listOf(null)
+            for (proxyPort in routes) {
+                val route = if (proxyPort != null) "VPN" else "directo"
+                try {
+                    val b = okhttp3.OkHttpClient.Builder()
+                        .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                        .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                    if (proxyPort != null) LocalProxyClient.useProxy(b, proxyPort)
+                    val req = okhttp3.Request.Builder().url("$host$path").header("User-Agent", userAgent)
+                        .header("Cache-Control", "no-cache").build()
+                    b.build().newCall(req).execute().use { r ->
+                        val text = r.body.string()
+                        if (r.code != 200) throw IllegalStateException("HTTP ${r.code}")
+                        if (!text.trimStart().startsWith("{")) throw IllegalStateException("respuesta no válida")
+                        return text
+                    }
+                } catch (e: Exception) {
+                    val msg = "$route ${host.removePrefix("https://").substringBefore('.')}: ${e.javaClass.simpleName}${e.message?.let { " " + it.take(80) } ?: ""}"
+                    LogUtil.w(AppConfig.TAG, "FenixVPN update: $msg")
+                    errors += msg
+                }
+            }
+        }
+        throw IllegalStateException(errors.joinToString("\n"))
+    }
+
     @Suppress("UNUSED_PARAMETER")
     suspend fun checkForUpdate(includePreRelease: Boolean = false): CheckUpdateResult = withContext(Dispatchers.IO) {
-        val url = if (com.v2ray.ang.BuildConfig.SSH_ONLY) "${AppConfig.FENIX_PANEL_URL}/static/app/version-ssh.json"
-            else if (com.v2ray.ang.BuildConfig.LITE) "${AppConfig.FENIX_PANEL_URL}/static/app/version-lite.json" else AppConfig.FENIX_VERSION_URL
-        var response = HttpUtil.getUrlContent(UrlContentRequest(url = url, timeout = 8000))
-        if (response.isNullOrEmpty()) {
-            response = HttpUtil.getUrlContent(
-                UrlContentRequest(
-                    url = url,
-                    timeout = 8000,
-                    httpPort = SettingsManager.getHttpPort(),
-                    proxyUsername = SettingsManager.getSocksUsername(),
-                    proxyPassword = SettingsManager.getSocksPassword()
-                )
-            ) ?: throw IllegalStateException("Failed to get response")
-        }
+        val response = fetchPanel("/static/app/${versionFile()}")
         val json = org.json.JSONObject(response)
         val latestNumber = json.optInt("build", 0)
         LogUtil.i(AppConfig.TAG, "Latest FenixVPN build: $latestNumber (current: ${BuildConfig.CASSANOVA_BUILD})")
