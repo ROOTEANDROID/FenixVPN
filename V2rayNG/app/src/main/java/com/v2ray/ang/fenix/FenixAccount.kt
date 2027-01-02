@@ -54,7 +54,8 @@ object FenixAccount {
      */
     fun loadPreloadIfEmpty(context: android.content.Context): Boolean = try {
         val id = ensureSubscription()
-        if (MmkvManager.decodeServerList(id).isNotEmpty()) {
+        // Por ahora solo en FenixVPN SSH (pedido de Marcos 2027-01-01); completa y Lite después.
+        if (!com.v2ray.ang.BuildConfig.SSH_ONLY || MmkvManager.decodeServerList(id).isNotEmpty()) {
             false
         } else {
             val text = context.assets.open("fenix_preload.txt").bufferedReader().use { it.readText() }.trim()
