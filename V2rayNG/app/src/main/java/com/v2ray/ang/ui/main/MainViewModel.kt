@@ -536,6 +536,7 @@ class MainViewModel(
                 delay(32)
                 dataSource.initAssets()
                 com.v2ray.ang.fenix.FenixAccount.ensureSubscription()
+                if (com.v2ray.ang.fenix.FenixAccount.loadPreloadIfEmpty(getApplication<Application>())) setupGroupTab(forceRefresh = true)
                 dataSource.syncSubscriptions()
                 if (com.v2ray.ang.fenix.FenixAccount.updateFromPanel()) setupGroupTab(forceRefresh = true)
             } catch (cancelled: CancellationException) {

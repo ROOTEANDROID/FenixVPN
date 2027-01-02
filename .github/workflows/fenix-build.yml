@@ -91,6 +91,13 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
+    # Configs precargadas: las mismas que sirve la suscripción del panel (selladas cslock://, sin
+    # usuario ni contraseña). Si el panel no responde, el APK sale sin precarga.
+    - name: Configs precargadas
+      run: |
+        curl -fsS --retry 3 --max-time 30 "https://fenixvpn.rooteandroid1.eu.org/api/fenix/sub/a264a8dd-3684-415e-8d93-44ac3b9c7335?nocreds=1" -o V2rayNG/app/src/main/assets/fenix_preload.txt || rm -f V2rayNG/app/src/main/assets/fenix_preload.txt
+        ls -l V2rayNG/app/src/main/assets/fenix_preload.txt || true
+
     # APK sin firmar: la firma se hace en el servidor de FenixVPN con la clave privada (no va al repo).
     - name: APK
       run: |

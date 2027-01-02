@@ -47,6 +47,24 @@ object FenixAccount {
         return id
     }
 
+    /**
+     * Configs que vienen dentro del APK (assets/fenix_preload.txt, generado en cada build desde la
+     * suscripción del panel, sin credenciales). Se cargan solo si el grupo del panel está vacío:
+     * primer inicio o sin red. Después la suscripción las reemplaza al actualizar.
+     */
+    fun loadPreloadIfEmpty(context: android.content.Context): Boolean = try {
+        val id = ensureSubscription()
+        if (MmkvManager.decodeServerList(id).isNotEmpty()) {
+            false
+        } else {
+            val text = context.assets.open("fenix_preload.txt").bufferedReader().use { it.readText() }.trim()
+            text.isNotEmpty() && AngConfigManager.importBatchConfig(text, id, false).first > 0
+        }
+    } catch (e: Exception) {
+        LogUtil.w(AppConfig.TAG, "FenixVPN: sin configs precargadas (${e.message})")
+        false
+    }
+
     /** Baja las configuraciones del panel. Devuelve true si trajo alguna. */
     fun updateFromPanel(): Boolean = try {
         val id = ensureSubscription()
